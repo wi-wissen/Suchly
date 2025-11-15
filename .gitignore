@@ -1,0 +1,4 @@
+config.php
+/data/*
+!/data/suche/
+!/data/suche/*
