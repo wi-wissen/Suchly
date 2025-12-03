@@ -179,9 +179,10 @@ function getDefaultScoringRules() {
         'title_match' => ['points' => 10, 'enabled' => true],
         'keyword_in_text' => ['points' => 2, 'enabled' => true],
         'has_image' => ['points' => 5, 'enabled' => true],
-        'outgoing_links' => ['points' => 3, 'enabled' => true],
-        'incoming_links' => ['points' => 5, 'enabled' => true],
+        'outgoing_links' => ['points' => 3, 'enabled' => false],
+        'incoming_links' => ['points' => 5, 'enabled' => false],
         'keyword_density' => ['points' => 50, 'enabled' => false], // Punkte = Dichte × Faktor
         'optimal_length' => ['points' => 10, 'enabled' => false, 'target' => 500], // Ziellänge in Wörtern
+        'keyword_stuffing_penalty' => ['points' => 50, 'enabled' => false], // Strafpunkte pro Vorkommnis
     ];
 }

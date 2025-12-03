@@ -1,6 +1,7 @@
 <?php
 $rankedArticles = rankArticles($sessionId);
 $isDemo = isReadOnlySession($sessionId);
+$userArticle = getUserArticle($sessionId); // Artikel des Users laden
 ?>
 <!DOCTYPE html>
 <html lang="de">
@@ -30,7 +31,11 @@ $isDemo = isReadOnlySession($sessionId);
 
     <?php if (!$isDemo): ?>
     <div class="header-actions" style="display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
-        <a href="<?= url($sessionId, 'new') ?>" class="btn btn-primary">Neuen Artikel schreiben</a>
+        <?php if ($userArticle === null): ?>
+            <a href="<?= url($sessionId, 'new') ?>" class="btn btn-primary">Neuen Artikel schreiben</a>
+        <?php else: ?>
+            <a href="<?= articleUrl($sessionId, $userArticle, 'edit') ?>" class="btn btn-primary">Meinen Artikel bearbeiten</a>
+        <?php endif; ?>
         
         <?php if (isAdmin($sessionId)): ?>
             <a href="<?= url($sessionId, 'admin') ?>" class="btn btn-secondary">Einstellungen</a>

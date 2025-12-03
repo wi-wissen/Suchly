@@ -167,6 +167,22 @@ $rules = $session['scoring_rules'];
                                    <?= ($rules['optimal_length']['enabled'] ?? false) ? 'checked' : '' ?>>
                         </td>
                     </tr>
+                    
+                    <tr>
+                        <td>
+                            <strong>Keyword-Stuffing-Strafe</strong>
+                            <small>Bestraft wiederholtes Aneinanderreihen des Suchbegriffs (z.B. "Drache Drache Drache"). Pro Vorkommnis.</small>
+                        </td>
+                        <td>
+                            <input type="number" name="rules[keyword_stuffing_penalty][points]" 
+                                   value="<?= $rules['keyword_stuffing_penalty']['points'] ?? 50 ?>" 
+                                   min="0" step="1" class="points-input">
+                        </td>
+                        <td>
+                            <input type="checkbox" name="rules[keyword_stuffing_penalty][enabled]" 
+                                   <?= ($rules['keyword_stuffing_penalty']['enabled'] ?? true) ? 'checked' : '' ?>>
+                        </td>
+                    </tr>
                 </tbody>
             </table>
 

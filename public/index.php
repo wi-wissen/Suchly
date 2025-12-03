@@ -89,18 +89,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         
-        $savedArticle = saveArticle($sessionId, $articleData);
-        
-        // Success-Message
-        if ($action === 'create') {
-            $_SESSION['success'] = 'Artikel erfolgreich erstellt! Du kannst ihn jederzeit bearbeiten.';
-        } else {
-            $_SESSION['success'] = 'Änderungen gespeichert!';
+        try {
+            $savedArticle = saveArticle($sessionId, $articleData);
+            
+            // Success-Message
+            if ($action === 'create') {
+                $_SESSION['success'] = 'Artikel erfolgreich erstellt! Du kannst ihn jederzeit bearbeiten.';
+            } else {
+                $_SESSION['success'] = 'Änderungen gespeichert!';
+            }
+            
+            // Weiterleitung zur Bearbeiten-Seite
+            header("Location: " . articleUrl($sessionId, $savedArticle, 'edit'));
+            exit;
+        } catch (Exception $e) {
+            $_SESSION['error'] = $e->getMessage();
+            header("Location: " . url($sessionId));
+            exit;
         }
-        
-        // Weiterleitung zur Bearbeiten-Seite
-        header("Location: " . articleUrl($sessionId, $savedArticle, 'edit'));
-        exit;
     }
     
     // Links aktualisieren

@@ -95,6 +95,21 @@ function saveArticle($sessionId, $articleData) {
     $articleData['author'] = sanitizeInput($articleData['author'] ?? '');
     $articleData['body'] = sanitizeInput($articleData['body'] ?? '');
     
+    // Titel auf 100 Zeichen begrenzen
+    if (mb_strlen($articleData['title']) > 100) {
+        $articleData['title'] = mb_substr($articleData['title'], 0, 100);
+    }
+    
+    // Description auf 200 Zeichen begrenzen
+    if (isset($articleData['description'])) {
+        $articleData['description'] = sanitizeInput($articleData['description']);
+        if (mb_strlen($articleData['description']) > 200) {
+            $articleData['description'] = mb_substr($articleData['description'], 0, 200);
+        }
+    } else {
+        $articleData['description'] = '';
+    }
+    
     // URLs speziell behandeln
     if (isset($articleData['image_url'])) {
         $articleData['image_url'] = sanitizeUrl($articleData['image_url']);
@@ -110,6 +125,13 @@ function saveArticle($sessionId, $articleData) {
     
     // ID generieren falls neu
     if (!isset($articleData['id'])) {
+        // Prüfen ob User bereits einen Artikel hat
+        $existingArticle = getUserArticle($sessionId);
+        if ($existingArticle !== null) {
+            // User hat bereits einen Artikel
+            throw new Exception('Du hast bereits einen Artikel in dieser Session. Bitte bearbeite deinen bestehenden Artikel.');
+        }
+        
         $articleData['id'] = generateChildFriendlySlug(5);
         
         // Prüfen ob Artikel-ID bereits existiert
@@ -167,6 +189,25 @@ function saveArticle($sessionId, $articleData) {
     $_SESSION['article_secrets'][$articleData['id']] = $articleData['secret'];
     
     return $articleData;
+}
+
+/**
+ * Gibt den Artikel des aktuellen Users zurück (falls vorhanden)
+ */
+function getUserArticle($sessionId) {
+    if (!isset($_SESSION['article_secrets']) || empty($_SESSION['article_secrets'])) {
+        return null;
+    }
+    
+    $articles = loadArticles($sessionId);
+    
+    foreach ($articles as $article) {
+        if (isset($_SESSION['article_secrets'][$article['id']])) {
+            return $article;
+        }
+    }
+    
+    return null;
 }
 
 /**

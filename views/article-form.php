@@ -63,7 +63,7 @@ if ($isEdit) {
     selectUnsplashImage(photo) {
         this.imageUrl = photo.urls.regular;
         this.imageAuthor = photo.user.name;
-        this.imageAuthorUrl = photo.user.links.html + '?utm_source=suchly&utm_medium=referral';
+        this.imageAuthorUrl = photo.user.links.html;
         
         document.getElementById('image_url').value = photo.urls.regular;
         document.getElementById('image_author').value = photo.user.name;
@@ -96,8 +96,9 @@ if ($isEdit) {
             <?php endif; ?>
             
             <div class="form-group">
-                <label for="title">Titel: *</label>
+                <label for="title">Titel: * (max. 100 Zeichen)</label>
                 <input type="text" name="title" id="title" required 
+                       maxlength="100"
                        value="<?= $article ? e($article['title']) : '' ?>"
                        placeholder="z.B. Der feuerspuckende Drache">
             </div>
@@ -110,8 +111,9 @@ if ($isEdit) {
             </div>
             
             <div class="form-group">
-                <label for="description">Kurzbeschreibung:</label>
+                <label for="description">Kurzbeschreibung: (max. 200 Zeichen)</label>
                 <textarea name="description" id="description" rows="2"
+                          maxlength="200"
                           placeholder="Eine kurze Zusammenfassung für die Suchergebnisse..."><?= $article ? e($article['description']) : '' ?></textarea>
                 <small>Erscheint in den Suchergebnissen</small>
             </div>

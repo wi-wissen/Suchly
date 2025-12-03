@@ -116,10 +116,12 @@ Nach dem Start solltest du die Landing Page sehen. Klicke auf "Demo-Session öff
 
 1. Öffne den Session-Link, den du von deiner Lehrkraft erhalten hast
 2. Klicke auf "Neuen Artikel schreiben"
-3. Schreibe einen Artikel zum vorgegebenen Suchbegriff
+3. Schreibe **einen** Artikel zum vorgegebenen Suchbegriff (du kannst ihn später bearbeiten)
 4. Füge optional Verweise zu anderen Artikeln hinzu
 5. Beobachte dein Ranking in der Suchergebnis-Liste
 6. Klicke auf "Punkte anzeigen" um zu sehen, wie dein Score berechnet wurde
+
+**Hinweis:** Pro Session kannst du nur einen Artikel anlegen, diesen aber beliebig oft überarbeiten.
 
 ## Ranking-Kriterien
 
@@ -129,9 +131,15 @@ Standardmäßig werden folgende Kriterien bewertet:
 |-----------|--------|--------------|
 | Suchwort in Überschrift | 100 | Einmalig, wenn Suchbegriff im Titel vorkommt |
 | Suchwort im Text | 5 pro Vorkommen | Je öfter der Suchbegriff vorkommt |
+| Suchwort in Beschreibung | 3 pro Vorkommen | Suchbegriff in der Kurzbeschreibung |
 | Bild vorhanden | 30 | Einmalig, wenn ein Bild eingebunden ist |
 | Ausgehende Verweise | 20 pro Link | Links zu anderen Artikeln |
 | Eingehende Verweise | 40 pro Link | Links von anderen Artikeln |
+| Keyword-Stuffing-Strafe | -50 pro Vorkommnis | Bestraft wiederholtes Aneinanderreihen (z.B. "Drache Drache Drache") |
+
+**Optionale Kriterien (standardmäßig deaktiviert):**
+- **Keyword-Dichte**: Suchwort-Häufigkeit im Verhältnis zur Gesamtwortanzahl
+- **Optimale Textlänge**: Belohnt Texte nahe der Ziel-Wortanzahl (Standard: 500 Wörter)
 
 Alle Kriterien können von Admin deaktiviert oder angepasst werden.
 
@@ -145,7 +153,7 @@ crontab -e
 
 Füge hinzu (z.B. jeden Tag um 2 Uhr nachts):
 ```
-0 2 * * * php /pfad/zum/search/cleanup.php
+0 2 * * * cd /pfad/zum/projekt && php cleanup.php
 ```
 
 ## API-Endpoints

@@ -30,13 +30,26 @@ foreach ($article['outgoing_links'] as $linkId) {
 
 // Kann User bearbeiten?
 $canEdit = isset($_SESSION['article_secrets'][$article['id']]) && !isReadOnlySession($sessionId);
+
+// Titel auf 100 Zeichen kürzen für Anzeige
+$displayTitle = mb_strlen($article['title']) > 100 
+    ? mb_substr($article['title'], 0, 100) . '...' 
+    : $article['title'];
+
+// Description auf 200 Zeichen kürzen
+$displayDescription = '';
+if (!empty($article['description'])) {
+    $displayDescription = mb_strlen($article['description']) > 200 
+        ? mb_substr($article['description'], 0, 200) . '...' 
+        : $article['description'];
+}
 ?>
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($article['title']) ?> - Suchly</title>
+    <title><?= e($displayTitle) ?> - Suchly</title>
     <link rel="stylesheet" href="/style.css">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
@@ -71,8 +84,14 @@ $canEdit = isset($_SESSION['article_secrets'][$article['id']]) && !isReadOnlySes
     <?php endif; ?>
 
     <article class="article-view">
-        <h1><?= e($article['title']) ?></h1>
+        <h1><?= e($displayTitle) ?></h1>
         <div class="article-meta">von <?= e($article['author']) ?></div>
+
+        <?php if (!empty($displayDescription)): ?>
+            <p class="article-description" style="font-style: italic; color: #666; margin: 1rem 0;">
+                <?= e($displayDescription) ?>
+            </p>
+        <?php endif; ?>
 
         <?php if (!empty($article['image_url'])): ?>
             <div class="article-image">
@@ -81,13 +100,11 @@ $canEdit = isset($_SESSION['article_secrets'][$article['id']]) && !isReadOnlySes
                     <div class="image-credit">
                         Foto von 
                         <?php if (!empty($article['image_author_url'])): ?>
-                            <a href="<?= e($article['image_author_url']) ?>" target="_blank" rel="noopener">
-                                <?= e($article['image_author']) ?>
-                            </a>
+                            <a href="<?= e($article['image_author_url']) ?>?utm_source=suchly.wi7.net&utm_medium=referral" target="_blank" rel="noopener"><?= e($article['image_author']) ?></a>
                         <?php else: ?>
                             <?= e($article['image_author']) ?>
                         <?php endif; ?>
-                        auf <a href="https://unsplash.com?utm_source=suchly&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>
+                        auf <a href="https://unsplash.com?utm_source=suchly.wi7.net&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>
                     </div>
                 <?php endif; ?>
             </div>

@@ -33,6 +33,17 @@ function calculateScore($article, $searchTerm, $rules, $allArticles) {
         $score += $points;
     }
     
+    // Keyword-Stuffing-Strafe
+    if (isset($rules['keyword_stuffing_penalty']) && $rules['keyword_stuffing_penalty']['enabled']) {
+        $penalty = detectKeywordStuffing($article['body'], $searchTerm, $rules['keyword_stuffing_penalty']);
+        $breakdown['keyword_stuffing_penalty'] = [
+            'label' => 'Keyword-Stuffing-Strafe',
+            'active' => $penalty > 0,
+            'points' => -$penalty
+        ];
+        $score -= $penalty;
+    }
+    
     // has_image (boolean)
     if ($rules['has_image']['enabled']) {
         $hasImage = !empty($article['image_url']);
@@ -163,4 +174,25 @@ function rankArticles($sessionId) {
     usort($ranked, fn($a, $b) => $b['score'] <=> $a['score']);
     
     return $ranked;
+}
+
+/**
+ * Erkennt Keyword-Stuffing (wiederholtes Aneinanderreihen)
+ * Bestraft Muster wie "Drache Drache Drache" oder "DracheDracheDrache"
+ */
+function detectKeywordStuffing($text, $keyword, $rule) {
+    $penalty = 0;
+    $text = strtolower($text);
+    $keyword = strtolower($keyword);
+    
+    // Pattern 1: Keyword direkt hintereinander (mit max. 1 Leerzeichen)
+    // z.B. "Drache Drache Drache" oder "DracheDrache"
+    $pattern = '/(' . preg_quote($keyword, '/') . '[\s]{0,1}){3,}/i';
+    
+    if (preg_match_all($pattern, $text, $matches)) {
+        $occurrences = count($matches[0]);
+        $penalty = $occurrences * ($rule['points'] ?? 50);
+    }
+    
+    return $penalty;
 }
