@@ -100,6 +100,11 @@ function saveArticle($sessionId, $articleData) {
         $articleData['title'] = mb_substr($articleData['title'], 0, 100);
     }
     
+    // Body auf 5.000 Zeichen begrenzen
+    if (mb_strlen($articleData['body']) > 5000) {
+        $articleData['body'] = mb_substr($articleData['body'], 0, 5000);
+    }
+    
     // Description auf 200 Zeichen begrenzen
     if (isset($articleData['description'])) {
         $articleData['description'] = sanitizeInput($articleData['description']);

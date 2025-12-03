@@ -150,6 +150,7 @@ if ($isEdit) {
             <div class="form-group">
                 <label for="body">Artikel-Text: *</label>
                 <textarea name="body" id="body" rows="12" required
+                          maxlength="5000"
                           placeholder="Schreibe hier deinen Artikel..."><?= $article ? e($article['body']) : '' ?></textarea>
                 <small>Tipp: Je öfter du das Suchwort "<?= e($session['search_term']) ?>" verwendest, desto höher wird dein Ranking.</small>
             </div>

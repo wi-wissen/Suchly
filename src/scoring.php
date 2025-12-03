@@ -185,13 +185,21 @@ function detectKeywordStuffing($text, $keyword, $rule) {
     $text = strtolower($text);
     $keyword = strtolower($keyword);
     
-    // Pattern 1: Keyword direkt hintereinander (mit max. 1 Leerzeichen)
-    // z.B. "Drache Drache Drache" oder "DracheDrache"
-    $pattern = '/(' . preg_quote($keyword, '/') . '[\s]{0,1}){3,}/i';
+    // Pattern: Keyword direkt hintereinander (mit nicht-alphabetischen Zeichen dazwischen)
+    // z.B. "Drache Drache" oder "DracheDrache"
+    $pattern = '/(' . preg_quote($keyword, '/') . '[^a-zA-Z]*){2,}/i';
     
     if (preg_match_all($pattern, $text, $matches)) {
-        $occurrences = count($matches[0]);
-        $penalty = $occurrences * ($rule['points'] ?? 50);
+        foreach ($matches[0] as $match) {
+            // Zähle wie oft das Keyword in dieser Gruppe vorkommt
+            $repetitions = substr_count(strtolower($match), $keyword);
+            
+            // Bestrafe ab 2 Wiederholungen
+            if ($repetitions >= 2) {
+                // Jede Wiederholung ab der 2. wird bestraft
+                $penalty += ($repetitions - 1) * ($rule['points'] ?? 50);
+            }
+        }
     }
     
     return $penalty;
