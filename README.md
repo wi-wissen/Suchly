@@ -131,7 +131,6 @@ Standardmäßig werden folgende Kriterien bewertet:
 |-----------|--------|--------------|
 | Suchwort in Überschrift | 100 | Einmalig, wenn Suchbegriff im Titel vorkommt |
 | Suchwort im Text | 5 pro Vorkommen | Je öfter der Suchbegriff vorkommt |
-| Suchwort in Beschreibung | 3 pro Vorkommen | Suchbegriff in der Kurzbeschreibung |
 | Bild vorhanden | 30 | Einmalig, wenn ein Bild eingebunden ist |
 | Ausgehende Verweise | 20 pro Link | Links zu anderen Artikeln |
 | Eingehende Verweise | 40 pro Link | Links von anderen Artikeln |
