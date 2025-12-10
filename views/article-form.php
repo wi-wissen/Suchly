@@ -16,12 +16,16 @@ if ($isEdit) {
         exit;
     }
     
-    // Prüfen ob User berechtigt ist
-    $secret = $_SESSION['article_secrets'][$article['id']] ?? null;
-    if (!$secret || !canEditArticle($article['id'], $secret)) {
-        $_SESSION['error'] = 'Sie haben keine Berechtigung, diesen Artikel zu bearbeiten.';
-        header("Location: " . url($sessionId));
-        exit;
+    // Admin darf alles bearbeiten, normale User brauchen Secret
+    if (isAdmin($sessionId)) {
+        $secret = $article['secret']; // Admin verwendet Original-Secret
+    } else {
+        $secret = $_SESSION['article_secrets'][$article['id']] ?? null;
+        if (!$secret || !canEditArticle($article['id'], $secret)) {
+            $_SESSION['error'] = 'Sie haben keine Berechtigung, diesen Artikel zu bearbeiten.';
+            header("Location: " . url($sessionId));
+            exit;
+        }
     }
 }
 ?>

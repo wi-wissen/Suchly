@@ -91,32 +91,12 @@ if (preg_match("#^{$sessionPattern}/delete/{$articleIdPattern}$#", $uri, $matche
     return true;
 }
 
-// Links-Update: /abc12/links/xyz78/update
-if (preg_match("#^{$sessionPattern}/links/{$articleIdPattern}/update$#", $uri, $matches)) {
-    if ($debug) error_log("MATCH: Links-Update - Session: {$matches[1]}, Article: {$matches[2]}");
-    $_GET['session'] = $matches[1];
-    $_GET['article'] = $matches[2];
-    $_GET['action'] = 'update_links';
-    require __DIR__ . '/index.php';
-    return true;
-}
-
 // Artikel bearbeiten: /abc12/titel-xyz78/edit
 if (preg_match("#^{$sessionPattern}/([a-z0-9\-]+)-{$articleIdPattern}/edit$#", $uri, $matches)) {
     if ($debug) error_log("MATCH: Edit - Session: {$matches[1]}, Slug: {$matches[2]}, Article: {$matches[3]}");
     $_GET['session'] = $matches[1];
     $_GET['article'] = $matches[3];
     $_GET['action'] = 'edit';
-    require __DIR__ . '/index.php';
-    return true;
-}
-
-// Links aktualisieren: /abc12/titel-xyz78/links
-if (preg_match("#^{$sessionPattern}/([a-z0-9\-]+)-{$articleIdPattern}/links$#", $uri, $matches)) {
-    if ($debug) error_log("MATCH: Links - Session: {$matches[1]}, Slug: {$matches[2]}, Article: {$matches[3]}");
-    $_GET['session'] = $matches[1];
-    $_GET['article'] = $matches[3];
-    $_GET['action'] = 'links';
     require __DIR__ . '/index.php';
     return true;
 }

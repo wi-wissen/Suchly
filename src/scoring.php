@@ -4,7 +4,7 @@
  * Berechnet Score für einen Artikel
  * Wird bei jeder Suche live berechnet (14-28 Artikel = kein Problem)
  */
-function calculateScore($article, $searchTerm, $rules, $allArticles) {
+function calculateScore($article, $searchTerm, $rules, $allArticles, $articleScores = null) {
     $score = 0;
     $breakdown = [];
     
@@ -33,11 +33,11 @@ function calculateScore($article, $searchTerm, $rules, $allArticles) {
         $score += $points;
     }
     
-    // Keyword-Stuffing-Strafe
+    // Suchwort-Spam-Strafe
     if (isset($rules['keyword_stuffing_penalty']) && $rules['keyword_stuffing_penalty']['enabled']) {
         $penalty = detectKeywordStuffing($article['body'], $searchTerm, $rules['keyword_stuffing_penalty']);
         $breakdown['keyword_stuffing_penalty'] = [
-            'label' => 'Keyword-Stuffing-Strafe',
+            'label' => 'Suchwort-Spam-Strafe',
             'active' => $penalty > 0,
             'points' => -$penalty
         ];
@@ -125,10 +125,42 @@ function calculateScore($article, $searchTerm, $rules, $allArticles) {
         $score += $points;
     }
     
+    // weighted_incoming_links (PageRank-ähnlich)
+    if ($rules['weighted_incoming_links']['enabled'] && $articleScores !== null) {
+        $weightedPoints = calculateWeightedIncomingLinks($article['id'], $allArticles, $articleScores, $rules['weighted_incoming_links']['points']);
+        $breakdown['weighted_incoming_links'] = [
+            'label' => 'Gewichtete eingehende Verweise',
+            'points' => $weightedPoints,
+            'active' => $weightedPoints > 0
+        ];
+        $score += $weightedPoints;
+    }
+    
     return [
         'score' => round($score, 2),
         'breakdown' => $breakdown
     ];
+}
+
+/**
+ * Berechnet gewichtete eingehende Links (vereinfachter PageRank)
+ * Jeder Link gibt Punkte basierend auf dem Score des verlinkenden Artikels
+ */
+function calculateWeightedIncomingLinks($articleId, $allArticles, $articleScores, $factor) {
+    $totalWeight = 0;
+    
+    foreach ($allArticles as $article) {
+        // Prüfen ob dieser Artikel auf unseren Artikel verlinkt
+        if (in_array($articleId, $article['outgoing_links'] ?? [])) {
+            // Score des verlinkenden Artikels holen
+            $linkingScore = $articleScores[$article['id']] ?? 0;
+            
+            // Gewicht: Score des verlinkenden Artikels * Faktor
+            $totalWeight += $linkingScore * ($factor / 100);
+        }
+    }
+    
+    return round($totalWeight, 2);
 }
 
 /**
@@ -153,14 +185,29 @@ function rankArticles($sessionId) {
     $session = loadSession($sessionId);
     $articles = loadArticles($sessionId);
     
-    $ranked = [];
-    
+    // Erste Runde: Basis-Scoring ohne gewichtete Links
+    $firstRoundScores = [];
     foreach ($articles as $article) {
         $scoring = calculateScore(
             $article, 
             $session['search_term'], 
             $session['scoring_rules'], 
-            $articles
+            $articles,
+            null // Keine Scores für erste Runde
+        );
+        
+        $firstRoundScores[$article['id']] = $scoring['score'];
+    }
+    
+    // Zweite Runde: Mit gewichteten Links
+    $ranked = [];
+    foreach ($articles as $article) {
+        $scoring = calculateScore(
+            $article, 
+            $session['search_term'], 
+            $session['scoring_rules'], 
+            $articles,
+            $firstRoundScores // Scores aus erster Runde übergeben
         );
         
         $ranked[] = [
@@ -187,7 +234,7 @@ function detectKeywordStuffing($text, $keyword, $rule) {
     
     // Pattern: Keyword direkt hintereinander (mit nicht-alphabetischen Zeichen dazwischen)
     // z.B. "Drache Drache" oder "DracheDrache"
-    $pattern = '/(' . preg_quote($keyword, '/') . '[^a-zA-Z]*){2,}/i';
+    $pattern = '/(' . preg_quote($keyword, '/') . '[a-zA-Z]*[^a-zA-Z]*){2,}/i';
     
     if (preg_match_all($pattern, $text, $matches)) {
         foreach ($matches[0] as $match) {

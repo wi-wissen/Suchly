@@ -79,6 +79,8 @@ $userArticle = getUserArticle($sessionId); // Artikel des Users laden
                 <?php 
                 $article = $result['article']; 
                 $position = $index + 1;
+                // Admin darf alles bearbeiten, normale User nur eigene Artikel
+                $canEdit = (isAdmin($sessionId) || isset($_SESSION['article_secrets'][$article['id']])) && !$isDemo;
                 ?>
                 <div class="result-card">
                     <div class="result-header">
@@ -101,6 +103,11 @@ $userArticle = getUserArticle($sessionId); // Artikel des Users laden
                     
                     <div class="result-actions">
                         <a href="<?= articleUrl($sessionId, $article) ?>" class="btn btn-sm btn-primary">Artikel lesen</a>
+                        
+                        <?php if ($canEdit): ?>
+                            <a href="<?= articleUrl($sessionId, $article, 'edit') ?>" class="btn btn-sm btn-secondary">Bearbeiten</a>
+                        <?php endif; ?>
+                        
                         <button @click="showBreakdown['<?= $article['id'] ?>'] = !showBreakdown['<?= $article['id'] ?>']" 
                                 class="btn btn-sm btn-secondary">
                             <span x-show="!showBreakdown['<?= $article['id'] ?>']">Punkte anzeigen</span>

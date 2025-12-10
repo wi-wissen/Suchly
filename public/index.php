@@ -77,9 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $existingArticle = loadArticle($sessionId, $articleId);
             $secret = $_POST['secret'] ?? '';
             
-            if ($existingArticle && canEditArticle($articleId, $secret)) {
+            // Admin darf alles bearbeiten, normale User nur mit Secret
+            if ($existingArticle && (isAdmin($sessionId) || canEditArticle($articleId, $secret))) {
                 $articleData['id'] = $articleId;
-                $articleData['secret'] = $secret;
+                $articleData['secret'] = $existingArticle['secret']; // Original-Secret beibehalten
                 $articleData['slug'] = $existingArticle['slug'];
                 $articleData['created_at'] = $existingArticle['created_at'];
             } else {
@@ -107,16 +108,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header("Location: " . url($sessionId));
             exit;
         }
-    }
-    
-    // Links aktualisieren
-    if ($action === 'update_links' && $sessionId && $articleId) {
-        $linkIds = $_POST['links'] ?? [];
-        updateArticleLinks($sessionId, $articleId, $linkIds);
-        
-        $article = loadArticle($sessionId, $articleId);
-        header("Location: " . articleUrl($sessionId, $article));
-        exit;
     }
     
     // Artikel löschen (nur Admin)
@@ -171,10 +162,6 @@ switch($action) {
     case 'create':
     case 'edit':
         include $viewPath . 'article-form.php';
-        break;
-    
-    case 'links':
-        include $viewPath . 'article-links.php';
         break;
     
     case 'admin':

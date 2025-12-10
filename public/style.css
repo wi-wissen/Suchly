@@ -169,6 +169,10 @@ textarea {
   background: var(--bg);
   color: var(--text);
   transition: all 0.2s;
+  font-family: inherit; /* Stellt sicher, dass Links dieselbe Schriftart verwenden */
+  line-height: 1.25; /* Einheitliche Zeilenhöhe */
+  text-align: center; /* Zentrierter Text in Buttons */
+  vertical-align: middle; /* Vertikale Ausrichtung */
 }
 
 .btn:hover {
@@ -189,6 +193,11 @@ textarea {
 .btn-secondary {
   background: var(--bg-secondary);
   border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  background: #e5e7eb; /* Etwas dunkler als var(--bg-secondary) */
+  border-color: #d1d5db; /* Etwas dunkler als var(--border) */
 }
 
 .btn-danger {

@@ -181,7 +181,8 @@ function getDefaultScoringRules() {
         'has_image' => ['points' => 5, 'enabled' => true],
         'outgoing_links' => ['points' => 3, 'enabled' => false],
         'incoming_links' => ['points' => 5, 'enabled' => false],
-        'keyword_density' => ['points' => 50, 'enabled' => false], // Punkte = Dichte × Faktor
+        'weighted_incoming_links' => ['points' => 10, 'enabled' => false], // Faktor in % vom Score des verlinkenden Artikels
+        'keyword_density' => ['points' => 50, 'enabled' => false],
         'optimal_length' => ['points' => 10, 'enabled' => false, 'target' => 500], // Ziellänge in Wörtern
         'keyword_stuffing_penalty' => ['points' => 50, 'enabled' => false], // Strafpunkte pro Vorkommnis
     ];

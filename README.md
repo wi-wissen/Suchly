@@ -100,6 +100,7 @@ Nach dem Start solltest du die Landing Page sehen. Klicke auf "Demo-Session öff
 - Landing Page: `http://localhost:8000/`
 - Demo-Session: `http://localhost:8000/suche`
 - Artikel: `http://localhost:8000/suche/drachen-sind-cool-a8f3k`
+- Bearbeiten: `http://localhost:8000/suche/drachen-sind-cool-a8f3k/edit`
 
 ## Verwendung
 
@@ -134,7 +135,7 @@ Standardmäßig werden folgende Kriterien bewertet:
 | Bild vorhanden | 30 | Einmalig, wenn ein Bild eingebunden ist |
 | Ausgehende Verweise | 20 pro Link | Links zu anderen Artikeln |
 | Eingehende Verweise | 40 pro Link | Links von anderen Artikeln |
-| Keyword-Stuffing-Strafe | -50 pro Vorkommnis | Bestraft wiederholtes Aneinanderreihen (z.B. "Drache Drache Drache") |
+| Suchwort-Spam-Strafe | -50 pro Vorkommnis | Bestraft wiederholtes Aneinanderreihen (z.B. "Drache Drache Drache") |
 
 **Optionale Kriterien (standardmäßig deaktiviert):**
 - **Keyword-Dichte**: Suchwort-Häufigkeit im Verhältnis zur Gesamtwortanzahl

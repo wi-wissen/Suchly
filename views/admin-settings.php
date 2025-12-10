@@ -135,6 +135,22 @@ $rules = $session['scoring_rules'];
                     
                     <tr>
                         <td>
+                            <strong>Gewichtete Verweise</strong>
+                            <small>Zweite Runde: Jeder eingehende Link gibt Punkte basierend auf dem Score des verlinkenden Artikels. Faktor in % (z.B. 10 = 10% vom Score).</small>
+                        </td>
+                        <td>
+                            <input type="number" name="rules[weighted_incoming_links][points]" 
+                                   value="<?= $rules['weighted_incoming_links']['points'] ?? 10 ?>" 
+                                   min="0" step="1" class="points-input">
+                        </td>
+                        <td>
+                            <input type="checkbox" name="rules[weighted_incoming_links][enabled]" 
+                                   <?= ($rules['weighted_incoming_links']['enabled'] ?? false) ? 'checked' : '' ?>>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td>
                             <strong>Keyword-Dichte</strong>
                             <small>Suchwort / Gesamtwörter × Faktor. Beispiel: 5% Dichte × 50 Punkte = 2,5 Pkt.</small>
                         </td>
@@ -170,7 +186,7 @@ $rules = $session['scoring_rules'];
                     
                     <tr>
                         <td>
-                            <strong>Keyword-Stuffing-Strafe</strong>
+                            <strong>Suchwort-Spam-Strafe</strong>
                             <small>Bestraft wiederholtes Aneinanderreihen des Suchbegriffs (z.B. "Drache Drache Drache"). Pro Vorkommnis.</small>
                         </td>
                         <td>

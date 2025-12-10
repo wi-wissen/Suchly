@@ -35,11 +35,6 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([a-z0-9]{5})/([a-z0-9\-]+)-([a-z0-9]{5})/edit$ index.php?session=$1&article=$3&action=edit [L,QSA]
 
-# Links aktualisieren: /abc12/titel-xyz78/links
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/([a-z0-9\-]+)-([a-z0-9]{5})/links$ index.php?session=$1&article=$3&action=links [L,QSA]
-
 # New: /abc12/new
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

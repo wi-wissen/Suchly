@@ -255,26 +255,6 @@ function deleteArticle($sessionId, $articleId) {
 }
 
 /**
- * Update ausgehende Links eines Artikels
- */
-function updateArticleLinks($sessionId, $articleId, $linkIds) {
-    $article = loadArticle($sessionId, $articleId);
-    if (!$article) return false;
-    
-    $article['outgoing_links'] = $linkIds;
-    $article['updated_at'] = date('c');
-    
-    // Speichern
-    $body = $article['body'];
-    unset($article['body']);
-    
-    $filepath = __DIR__ . "/../data/$sessionId/$articleId.md";
-    writeMarkdownFile($filepath, $article, $body);
-    
-    return true;
-}
-
-/**
  * Sucht Artikel nach Titel/Autor
  */
 function searchArticles($sessionId, $query) {

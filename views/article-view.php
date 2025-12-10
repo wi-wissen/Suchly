@@ -71,7 +71,6 @@ if (!empty($article['description'])) {
         <?php if ($canEdit): ?>
             <div class="article-actions">
                 <a href="<?= articleUrl($sessionId, $article, 'edit') ?>" class="btn btn-sm btn-secondary">Bearbeiten</a>
-                <a href="<?= articleUrl($sessionId, $article, 'links') ?>" class="btn btn-sm btn-secondary">Links ändern</a>
             </div>
         <?php endif; ?>
     </div>
