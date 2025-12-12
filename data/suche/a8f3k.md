@@ -22,7 +22,3 @@ Aber check mal die chinesische Perspektive aus! Dort sind Drachen totale Glücks
 Was ich besonders spannend finde: Diese Kreaturen tauchen literally überall auf der Welt auf. Von nordischen Sagen bis zu asiatischen Legenden - jede Kultur hat ihre eigene Dragon-Version entwickelt. Das kann doch kein Zufall sein, right? 🤔
 
 Und dann diese whole Sache mit dem Feuerspucken... Ich hab tatsächlich mal recherchiert, wie das theoretisch funktionieren könnte (ja, ich bin ein Nerd lol). Wissenschaftler haben echt versucht, biologische Mechanismen zu finden, die so etwas ermöglichen würden. Imagine eine Kreatur mit speziellen Drüsen, die brennbare Gase produziert - mind = blown! 🔥
-
-``` 
-/imagine prompt: A majestic dragon breathing fire, in a mystical landscape, digital art
-```

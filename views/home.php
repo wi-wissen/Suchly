@@ -56,7 +56,28 @@
         
         <div class="hero">
             <h1>🔍 Suchly</h1>
-            <p class="subtitle">Lerne, wie Suchmaschinen-Rankings funktionieren</p>
+        </div>
+
+        <div class="description-section" x-data="{ expanded: false }">
+            <p class="subtitle">
+                Lerne, wie Suchmaschinen-Rankings funktionieren. 
+                <button @click="expanded = !expanded" class="expand-link" type="button">
+                    <span x-show="!expanded">Mehr erfahren ↓</span>
+                    <span x-show="expanded">Weniger ↑</span>
+                </button>
+            </p>
+            
+            <div x-show="expanded" 
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 transform scale-95"
+                 x-transition:enter-end="opacity-100 transform scale-100"
+                 class="description-expanded"
+                 style="display: none;">
+                <p>
+                    Hier kannst du am Beispiel von Drachen sehen, wie eine Suchmaschine das Ranking von Suchergebnissen ausrechnet. 
+                    In einer eigenen Session kannst du eigene Artikel zu einem Thema deiner Wahl schreiben und verschiedene Ranking-Algorithmen ausprobieren.
+                </p>
+            </div>
         </div>
 
         <?php if (loadSession('suche')): ?>

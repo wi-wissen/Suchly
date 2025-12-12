@@ -100,8 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['success'] = 'Änderungen gespeichert!';
             }
             
-            // Weiterleitung zur Bearbeiten-Seite
-            header("Location: " . articleUrl($sessionId, $savedArticle, 'edit'));
+            // Weiterleitung zur Artikel-Ansicht
+            header("Location: " . articleUrl($sessionId, $savedArticle));
             exit;
         } catch (Exception $e) {
             $_SESSION['error'] = $e->getMessage();

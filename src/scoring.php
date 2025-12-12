@@ -85,8 +85,14 @@ function calculateScore($article, $searchTerm, $rules, $allArticles, $articleSco
         $words = str_word_count($article['body']);
         $targetLength = $rules['optimal_length']['target'] ?? 500;
         $deviation = abs($words - $targetLength);
+        
+        // Penalty: 0.1 Punkte pro Wort Abweichung
         $penalty = $deviation * 0.1;
-        $lengthPoints = max(0, $rules['optimal_length']['points'] - $penalty);
+        
+        // Maximalpunkte minus Penalty, aber nie unter 0
+        $maxPoints = $rules['optimal_length']['points'];
+        $lengthPoints = max(0, $maxPoints - $penalty);
+        
         $score += $lengthPoints;
         
         $breakdown['optimal_length'] = [

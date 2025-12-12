@@ -141,7 +141,7 @@ if (!empty($article['description'])) {
                 <div class="breakdown-item">
                     <span class="breakdown-check"><?= isset($data['active']) ? ($data['active'] ? '✓' : '✗') : '•' ?></span>
                     <span class="breakdown-label"><?= e($data['label']) ?>:</span>
-                    <span class="breakdown-points">
+                    <span class="breakdown-points <?= $data['points'] < 0 ? 'negative' : '' ?>">
                         <?php if (isset($data['count'])): ?>
                             <?= $data['count'] ?> × <?= $data['points_per'] ?> = <?= $data['points'] ?> Pkt.
                         <?php elseif (isset($data['density'])): ?>

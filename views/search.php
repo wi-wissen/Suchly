@@ -90,7 +90,9 @@ $userArticle = getUserArticle($sessionId); // Artikel des Users laden
                                 <?= e($article['title']) ?>
                             </a>
                         </h3>
-                        <span class="score"><?= $result['score'] ?> Pkt.</span>
+                        <span class="score <?= $result['score'] < 0 ? 'negative' : '' ?>">
+                            <?= $result['score'] ?> Pkt.
+                        </span>
                     </div>
                     
                     <div class="result-meta">
@@ -128,7 +130,7 @@ $userArticle = getUserArticle($sessionId); // Artikel des Users laden
                             <div class="breakdown-item">
                                 <span class="breakdown-check"><?= isset($data['active']) ? ($data['active'] ? '✓' : '✗') : '•' ?></span>
                                 <span class="breakdown-label"><?= e($data['label']) ?>:</span>
-                                <span class="breakdown-points">
+                                <span class="breakdown-points <?= $data['points'] < 0 ? 'negative' : '' ?>">
                                     <?php if (isset($data['count'])): ?>
                                         <?= $data['count'] ?> × <?= $data['points_per'] ?> = <?= $data['points'] ?> Pkt.
                                     <?php elseif (isset($data['density'])): ?>
