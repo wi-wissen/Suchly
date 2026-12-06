@@ -49,6 +49,22 @@ function render($view, $vars = []) {
     exit;
 }
 
+/**
+ * Answers the script on the results page with the finished overview box (JSON with HTML).
+ */
+function sendOverviewBox($context, $ranked, $aiSummary, $aiNotice) {
+    extract($context);
+    $session = loadSession($sessionId);
+    $sentences = collectSentences($ranked, $terms);
+    $sourceUrls = overviewSourceUrls($sessionId, $query, $ranked, $articles, $aiSummary);
+    $aiPending = false;
+    ob_start();
+    require VIEWS . '/partials/overview-box.php';
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['html' => ob_get_clean()], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 function notFound($message = 'Diese Seite gibt es nicht.') {
     http_response_code(404);
     render('not-found', ['message' => $message]);
@@ -168,14 +184,15 @@ switch (true) {
             $context['sentences'] = collectSentences($ranked, $terms);
             $context['aiSummary'] = getStoredSummary($session, $terms);
             // When the AI is switched on, a teacher's search creates the AI overview once.
+            // The page shows a placeholder at first; a script fetches the overview (see partials/overview-box.php).
             // It is stored, so the kids see the same answer when they search for these words.
             $context['aiNotice'] = '';
+            $context['aiPending'] = false;
             if (!$context['aiSummary'] && $isAdmin && !$isDemo && aiEnabled($session) && !empty($ranked)) {
-                try {
-                    createAiSummary($sessionId, $query, $terms, $ranked);
-                    $context['aiSummary'] = getStoredSummary(loadSession($sessionId), $terms);
-                } catch (Exception $ex) {
-                    $context['aiNotice'] = $ex->getMessage();
+                if (aiRemainingToday($session) > 0) {
+                    $context['aiPending'] = true;
+                } else {
+                    $context['aiNotice'] = 'Für heute sind keine KI-Übersichten mehr übrig.';
                 }
             }
         }
@@ -191,8 +208,21 @@ switch (true) {
     case $route === 'overview':
         $ranked = rankArticles($session, $terms, $articles);
         if ($method === 'POST') {
+            $async = ($_POST['back'] ?? '') === 'async';
             if (!$isAdmin || $isDemo) {
+                if ($async) {
+                    sendOverviewBox($context, $ranked, null, 'Nur die Lehrer:in kann eine KI-Übersicht erzeugen.');
+                }
                 redirect(url($sessionId, 'overview', ['q' => $query]));
+            }
+            // Called by the placeholder on the results page: answers with the finished box as HTML.
+            if ($async) {
+                try {
+                    createAiSummary($sessionId, $query, $terms, $ranked);
+                    sendOverviewBox($context, $ranked, getStoredSummary(loadSession($sessionId), $terms), '');
+                } catch (Exception $ex) {
+                    sendOverviewBox($context, $ranked, null, $ex->getMessage());
+                }
             }
             try {
                 createAiSummary($sessionId, $query, $terms, $ranked);

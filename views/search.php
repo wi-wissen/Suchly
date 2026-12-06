@@ -1,7 +1,7 @@
 <?php
 /**
  * Results page ("Alle"): ads, overview, results, and – if released – the points panel on the right.
- * Variables: $ranked, $ads, $sentences, $aiSummary, $aiNotice + common class variables
+ * Variables: $ranked, $ads, $sentences, $aiSummary, $aiNotice, $aiPending + common class variables
  */
 $title = $query . ' – Suchly';
 $alpine = true;
@@ -14,18 +14,7 @@ foreach ($ranked as $entry) {
 }
 
 // Source links for the overview: [1] [2] [3]
-$sourceUrls = [];
-foreach (array_slice($ranked, 0, OVERVIEW_SOURCES) as $i => $entry) {
-    $sourceUrls[$i + 1] = resultUrl($sessionId, $entry['article'], $query);
-}
-if ($aiSummary) {
-    $sourceUrls = [];
-    foreach ($aiSummary['article_ids'] as $i => $id) {
-        if (isset($articles[$id])) {
-            $sourceUrls[$i + 1] = resultUrl($sessionId, $articles[$id], $query);
-        }
-    }
-}
+$sourceUrls = overviewSourceUrls($sessionId, $query, $ranked, $articles, $aiSummary);
 
 require VIEWS . '/partials/head.php';
 ?>
@@ -70,30 +59,8 @@ require VIEWS . '/partials/head.php';
     </section>
     <?php endif; ?>
 
-    <?php if (!empty($ranked) && ($aiSummary || !empty($sentences))): ?>
-    <section class="overview" aria-label="Übersicht">
-        <div class="overview-head">
-            <?= sparkleIcon() ?>
-            <?= $aiSummary ? 'KI-Übersicht' : 'Übersicht' ?>
-            <a href="<?= e(url($sessionId, 'overview', ['q' => $query])) ?>">Wie ist das entstanden?</a>
-        </div>
-        <?php if ($aiSummary): ?>
-            <p><?= renderCitations($aiSummary['text'], $sourceUrls) ?></p>
-            <div class="overview-cache">
-                <span>Gespeicherte Antwort vom <?= e(date('d.m. \u\m H:i', strtotime($aiSummary['created_at']))) ?> Uhr. Seitdem können sich die Artikel und die Rangliste geändert haben.</span>
-                <?php if ($isAdmin && !$isDemo && aiEnabled($session)): ?>
-                    <form method="post" action="<?= e(url($sessionId, 'overview', ['q' => $query])) ?>">
-                        <?= csrfField() ?>
-                        <input type="hidden" name="back" value="search">
-                        <button class="btn btn-small" type="submit" <?= aiRemainingToday($session) <= 0 ? 'disabled' : '' ?>>Neu erzeugen</button>
-                    </form>
-                <?php endif; ?>
-            </div>
-        <?php else: ?>
-            <p><?php foreach ($sentences as $s): ?><?= boldTerms(e($s['text']), $terms) ?> <a class="cite" href="<?= e($sourceUrls[$s['number']]) ?>"><?= $s['number'] ?></a> <?php endforeach; ?></p>
-            <?php if (!empty($aiNotice)): ?><p class="overview-cache">KI-Übersicht nicht erstellt: <?= e($aiNotice) ?></p><?php endif; ?>
-        <?php endif; ?>
-    </section>
+    <?php if (!empty($ranked)): ?>
+        <?php require VIEWS . '/partials/overview-box.php'; ?>
     <?php endif; ?>
 
     <?php if (empty($ranked)): ?>
