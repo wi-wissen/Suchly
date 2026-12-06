@@ -22,13 +22,9 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
 
 ## 2. Optik
 
-- ✅ **Suchmaschine im älteren Google-Stil (Retro), überall einheitlich:**
-  - eckige Knöpfe (2 px Radius), grau mit grauem Rand
-  - Hauptknöpfe in Blau
-  - grüne Adresse unter dem Titel
-  - graue Fußzeile
-  - Häkchen statt Schiebeschalter
-  - bunte Wortmarke „Suchly“
+- ✅ **Suchmaschine als Mischung aus alt und neu, nach einer festen Regel:**
+  - **Grundgerüst im älteren Google-Stil (Retro):** eckige graue Knöpfe (2 px Radius), blaue Hauptknöpfe, eckiges Suchfeld mit blauem Lupenknopf, graue Fußzeile, Häkchen statt Schiebeschalter, bunte Wortmarke „Suchly“. Gilt für Startseiten, Formulare und den Lehrer:in-Bereich.
+  - **Ergebnisliste modern:** Jeder Treffer hat ein rundes Website-Symbol in der Farbe, die das Kind für seine Website gewählt hat. Darüber stehen Name der Website und Adresse, dann Titel und Textausschnitt. Anzeigen sehen aus wie heute bei Google („Gesponsert“ darüber). Die Übersicht steht in einem hellblauen, abgerundeten Kasten.
 - ✅ **Artikel = eigene Website des Kindes** mit eigener Farbe und Schrift. Von Suchly bleibt nur eine schmale dunkle Leiste oben: zurück zur Suche, Adresse, Platz/Punkte (falls freigegeben), Bearbeiten.
 - ✅ **Editor = einfacher Website-Baukasten** (WordPress-artig), bewusst nicht im Google-Stil.
 - ❓ **Favicon:** eine Lupe als SVG. Es gibt drei Varianten im Mockup (A: vier Farben, B: blaue Lupe, C: Lupe mit S). Welche, ist noch offen.
@@ -56,7 +52,10 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
 - ✅ Oben: „Artikel schreiben“ / „Meine Website“ und „Lehrer:in-Bereich“.
 
 ### 2 · Ergebnisseite
-- ✅ Retro-Aufbau: Titel (blau), darunter grüne Adresse, darunter Textausschnitt mit **fett** markierten Suchwörtern. Der Name des Kindes steht vor dem Textausschnitt.
+- ✅ Treffer im modernen Aufbau: Website-Symbol, Name der Website und Adresse, darunter Titel (blau) und Textausschnitt mit **fett** markierten Suchwörtern. Der Name des Kindes steht vor dem Textausschnitt.
+- ✅ Reiter **Alle · Bilder · Rangliste**.
+  - **Bilder:** die Titelbilder der Artikel in derselben Reihenfolge wie bei „Alle“. Artikel ohne Titelbild fehlen (mit Hinweis).
+  - **Rangliste:** Tabelle aller Artikel, eine Spalte pro aktiver Regel, mit Gesamtpunkten und Balken. Nur sichtbar, wenn die Punkte freigegeben sind. Knopf „Groß auf dem Beamer zeigen“.
 - ✅ Oben ggf. Anzeigen („Gesponsert“), danach die Übersicht (siehe 7), danach die Treffer.
 - ✅ Spam-Treffer werden mit „Spam-Verdacht“ gekennzeichnet.
 - ✅ Wenn ein Suchwort in einem Treffer fehlt: „Fehlt: ~~wort~~“.
@@ -67,7 +66,7 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
   - Bei einer Anzeige erklärt die Seitenleiste, warum sie oben steht (Gebot, nicht Punkte; Platz ohne Anzeige).
   - Auf dem Handy öffnet sich die Erklärung unter dem Ergebnis.
 - ❌ Kein Schalter „Punkte zeigen“ für die Kinder.
-- ❌ Keine Reiter „Bilder“ und „Rangliste“, keine „Ähnlichen Fragen“.
+- ❌ Keine „Ähnlichen Fragen“.
 
 ### 3 · Artikel als eigene Website
 - ✅ Kopf in der gewählten Farbe und Schrift, Überschrift, Teaser, ein Titelbild, Text.
@@ -157,7 +156,7 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
 - Block-Editor, mehrere Bilder, Vorschau, „Veröffentlichen“
 - Spiel-Taler (stattdessen Euro)
 - Schalter „Punkte zeigen“ für Kinder (stattdessen Freigabe durch die Lehrer:in)
-- Reiter „Bilder“ und „Rangliste“ auf der Ergebnisseite
+- Rein retro gestaltete Ergebnisliste (stattdessen die Mischung, siehe 2)
 
 ## 7. Offene Fragen
 
