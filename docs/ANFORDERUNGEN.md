@@ -27,7 +27,7 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
   - **Ergebnisliste modern:** Jeder Treffer hat ein rundes Website-Symbol in der Farbe, die das Kind für seine Website gewählt hat. Darüber stehen Name der Website und Adresse, dann Titel und Textausschnitt. Anzeigen sehen aus wie heute bei Google („Gesponsert“ darüber). Die Übersicht steht in einem hellblauen, abgerundeten Kasten.
 - ✅ **Artikel = eigene Website des Kindes** mit eigener Farbe und Schrift. Von Suchly bleibt nur eine schmale dunkle Leiste oben: zurück zur Suche, Adresse, Platz/Punkte (falls freigegeben), Bearbeiten.
 - ✅ **Editor = einfacher Website-Baukasten** (WordPress-artig), bewusst nicht im Google-Stil.
-- ❓ **Favicon:** eine Lupe als SVG. Es gibt drei Varianten im Mockup (A: vier Farben, B: blaue Lupe, C: Lupe mit S). Welche, ist noch offen.
+- ✅ **Favicon:** Lupe als SVG, **Variante A** (Ring in den vier Farben der Wortmarke, grauer Griff). Daraus werden auch die PNG-Größen erzeugt, die bisherigen Favicon-Dateien werden ersetzt.
 
 ## 3. Seiten
 
@@ -116,7 +116,12 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
 - ✅ **Klasse:** Klassen-Code, Thema, Standardsuche.
 - ✅ **Ranking-Regeln:**
   - Häkchen **„Punkte für die Klasse freigeben“**. Aus = Suchly sieht aus wie eine normale Suchmaschine. An = Punkte und Erklärungen überall sichtbar.
-  - Die bestehenden Regeln, gruppiert in Schritte: 1 Suchwörter · 2 Gestaltung (Bild, Textlänge) · 3 Verweise (inkl. gewichteter Verweise) · 4 Spam-Filter. Jede Regel hat ein Häkchen und einen Punktwert.
+  - **Alle bisherigen Regeln bleiben unbedingt erhalten** (mit Häkchen und ihren Einstellwerten), nur in Schritte gruppiert:
+    - Schritt 1 · Suchwörter: Suchwort in Überschrift · Suchwort im Text · Keyword-Dichte (Faktor)
+    - Schritt 2 · Gestaltung: Bild vorhanden · Optimale Textlänge (Ziel-Wortanzahl und Punkte)
+    - Schritt 3 · Verweise: Eingehende Verweise · Ausgehende Verweise · Gewichtete Verweise (Faktor in %)
+    - Schritt 4 · Spam-Filter: Suchwort-Spam-Strafe (pro Vorkommnis)
+  - Neu dazu (als zusätzliche Regeln, ersetzen nichts): Obergrenze „höchstens N-mal je Suchwort“ bei „Suchwort im Text“ · „Zu viele Suchwörter“ (ab X % Anteil, Abzug) · „Wiederholte Sätze“ (Abzug je Wiederholung).
   - Daneben die aktuelle Rangliste, die sich beim Umschalten sofort ändert.
 - ✅ **Werbung:** ein/aus, Budget, Preisvorlage, Budget zurücksetzen.
 - ✅ **Übersicht:** Satz-Sammler immer an. Echte KI nur, wenn in `config.php` eingerichtet.
@@ -131,10 +136,9 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
 - ✅ Groß- und Kleinschreibung spielt keine Rolle (wie bisher).
 - ❓ Teilwörter: Bisher findet „schule“ auch „Schulen“ oder „Grundschule“ (Suche nach Teiltext). Soll das so bleiben, oder nur ganze Wörter?
 - ✅ **Spamfilter verbessern:**
-  - Ein Suchwort zählt im Text höchstens 10-mal.
-  - Abzug, wenn die Suchwörter einen zu großen Anteil am Text haben.
-  - Abzug für wiederholte Sätze.
-  - Die Begründung wird angezeigt („64 % Suchwörter, 9 gleiche Sätze“).
+  - Die bisherige Suchwort-Spam-Strafe bleibt.
+  - Neu, einzeln abschaltbar: Ein Suchwort zählt im Text höchstens N-mal (Vorschlag 10) · Abzug, wenn die Suchwörter einen zu großen Anteil am Text haben · Abzug für jede Wiederholung desselben Satzes.
+  - Die Begründung wird angezeigt (z. B. „Zu viele Suchwörter: 64 %“, „Wiederholte Sätze: 8 ×“).
 
 ## 5. Ideen des Kollegen – Stand
 
@@ -160,9 +164,8 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
 
 ## 7. Offene Fragen
 
-1. Favicon: Variante A, B oder C?
-2. Begriffe „Klasse“ / „Klassen-Code“ / „Lehrer:in-Code“ bestätigen.
-3. Teilwörter oder nur ganze Wörter bei der Suche?
-4. Checkliste im Editor: fest oder von der Lehrer:in festgelegt?
-5. Datenschutz bei echter KI.
-6. Reihenfolge der Umsetzung.
+1. Begriffe „Klasse“ / „Klassen-Code“ / „Lehrer:in-Code“ bestätigen.
+2. Teilwörter oder nur ganze Wörter bei der Suche?
+3. Checkliste im Editor: fest oder von der Lehrer:in festgelegt?
+4. Datenschutz bei echter KI.
+5. Reihenfolge der Umsetzung.
