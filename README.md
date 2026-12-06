@@ -1,6 +1,6 @@
 # Suchly
 
-Eine Übungs-Suchmaschine für den Informatikunterricht (Klasse 7/8). Die Klasse schreibt die Ergebnisse selbst: Jedes Kind baut eine kleine Website mit einem Artikel, die Kinder verweisen aufeinander, und alle sehen, wie Suchly daraus eine Rangliste macht – und warum.
+Eine Suchmaschine für den Informatikunterricht (Klasse 7/8), die zeigt, wie sie funktioniert: Schau einer Suchmaschine hinter die Kulissen. Die Klasse schreibt die Ergebnisse selbst: Jedes Kind baut eine kleine Website mit einem Artikel, die Kinder verweisen aufeinander, und alle sehen, wie Suchly daraus eine Rangliste macht – und warum.
 
 Demo: Startseite öffnen und „Demo ausprobieren“ (Beispielartikel über Drachen).
 

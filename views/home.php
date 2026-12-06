@@ -3,13 +3,13 @@
  * Public landing page: what Suchly is, the demo, joining a class, creating a class.
  * Variables: $error
  */
-$title = 'Suchly – die Übungs-Suchmaschine für den Unterricht';
+$title = 'Suchly – schau einer Suchmaschine hinter die Kulissen';
 require VIEWS . '/partials/head.php';
 ?>
 <div class="page">
 <main class="landing">
     <h1 style="margin:0"><?= wordmark('wordmark-big') ?></h1>
-    <p class="tagline">Die Übungs-Suchmaschine für den Unterricht</p>
+    <p class="tagline">Schau einer Suchmaschine hinter die Kulissen</p>
 
     <?php if (!empty($error)): ?>
         <div class="alert alert-error" role="alert"><?= e($error) ?></div>

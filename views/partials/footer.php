@@ -4,7 +4,7 @@
  */
 ?>
 <footer class="site-footer">
-    <span>Suchly – eine Suchmaschine zum Verstehen, für den Unterricht.</span>
+    <span>Suchly – schau einer Suchmaschine hinter die Kulissen.</span>
     <nav>
         <a href="<?= baseUrl() ?>/">Startseite</a>
         <a href="https://github.com/wi-wissen/Suchly" target="_blank" rel="noopener">Quelltext</a>

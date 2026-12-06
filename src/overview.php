@@ -113,7 +113,7 @@ function aiRemainingToday($session) {
  * The search query and the articles come separately as the user message, so they cannot change the instruction.
  */
 function aiPrompt() {
-    return "Du schreibst die Übersicht über den Ergebnissen einer Übungs-Suchmaschine für eine 7. Klasse.\n"
+    return "Du schreibst die Übersicht über den Ergebnissen einer Suchmaschine, mit der eine 7. Klasse lernt, wie Suchmaschinen funktionieren.\n"
         . "Du bekommst eine Suchanfrage und bis zu drei Artikel, die Schülerinnen und Schüler geschrieben haben.\n"
         . "- Beantworte die Suchanfrage in höchstens 3 kurzen Sätzen.\n"
         . "- Schreibe einfach und auf Deutsch, in der dritten Person (nicht „ich“).\n"
