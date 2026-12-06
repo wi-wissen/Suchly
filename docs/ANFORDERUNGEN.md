@@ -79,7 +79,8 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
 
 ### 4 · Meine Website bearbeiten (Editor)
 - ✅ Felder: Überschrift, Unterüberschrift (Teaser), **genau ein Titelbild** (Unsplash), Text.
-- ✅ Text ist **Markdown**, weil die Kinder ihn oft aus einer KI kopieren. `**fett**` und `## Zwischenüberschrift` werden richtig angezeigt.
+- ✅ Das Textfeld zeigt die Formatierung direkt an (fett ist fett, Zwischenüberschriften sind groß, Verweise sind farbige Namensschilder). Die Kinder sehen keine Markdown-Zeichen.
+- ✅ Gespeichert wird weiter **Markdown**. Eingefügter Text kommt ohne fremde Formatierung an; Markdown aus einer KI (`**fett**`, `## Zwischenüberschrift`) wird beim Einfügen gleich umgewandelt.
 - ✅ Kleine Werkzeugleiste über dem Text: **Fett**, **Zwischenüberschrift**, **@ Mitschüler:in verlinken**.
 - ✅ `@Name` tippen öffnet eine Auswahl der Artikel der Klasse.
 - ✅ Rechts: Name der Website, Farbe (5 Farben), Schrift (Klassisch, Modern, Verspielt, Technik), Checkliste zur Aufgabe, Häkchen „Ich habe beim Schreiben KI benutzt“.

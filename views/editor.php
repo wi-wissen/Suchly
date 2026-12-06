@@ -92,16 +92,15 @@ require VIEWS . '/partials/head.php';
             <p class="image-credit" x-show="imageAuthor" x-cloak>Foto von <span x-text="imageAuthor"></span> auf Unsplash</p>
 
             <div class="toolbar" role="toolbar" aria-label="Text formatieren">
-                <button type="button" @click="wrapBold()"><b>B</b> fett</button>
-                <button type="button" @click="addHeading()">Zwischenüberschrift</button>
-                <button type="button" @click="startMention()">@ Mitschüler:in verlinken</button>
+                <button type="button" @mousedown.prevent="toggleBold()" :class="active.bold && 'active'" :aria-pressed="active.bold"><b>B</b> fett</button>
+                <button type="button" @mousedown.prevent="toggleHeading()" :class="active.heading && 'active'" :aria-pressed="active.heading">Zwischenüberschrift</button>
+                <button type="button" @mousedown.prevent="startMention()">@ Mitschüler:in verlinken</button>
             </div>
-            <div class="body-wrap">
-                <label class="visually-hidden" for="body">Text</label>
-                <textarea class="body-input" id="body" name="body" x-ref="body"
-                          @input="body = $el.value; checkMention()" @click="checkMention()" @keydown="mentionKeys($event)"
-                          placeholder="Schreib hier deinen Text …" maxlength="5000"><?= e($value('body')) ?></textarea>
-                <div class="mention-menu" x-show="mention.open && matches().length" x-cloak :style="'top:' + mention.top + 'px'" @click.outside="mention.open = false">
+            <div class="body-wrap" x-ref="wrap" :style="'--site:' + color">
+                <input type="hidden" name="body" :value="body">
+                <div class="body-editor" id="body-editor" x-ignore contenteditable="true" role="textbox" aria-multiline="true" aria-label="Text"
+                     data-placeholder="Schreib hier deinen Text …"></div>
+                <div class="mention-menu" x-show="mention.open && matches().length" x-cloak :style="'top:' + mention.top + 'px;left:' + mention.left + 'px'" @click.outside="mention.open = false">
                     <template x-for="(person, i) in matches()" :key="person.id">
                         <button type="button" :class="i === mention.index && 'active'" @mousedown.prevent="insertMention(person)">
                             <b x-text="person.author"></b><small x-text="person.title"></small>
@@ -109,8 +108,8 @@ require VIEWS . '/partials/head.php';
                     </template>
                 </div>
             </div>
-            <p class="editor-hint">Du kannst deinen Text einfach hineinkopieren. <code>**fett**</code> und <code>## Zwischenüberschrift</code> werden auf deiner Website richtig angezeigt.
-                Tippe <code>@</code> und den Namen, um auf den Artikel einer Mitschülerin oder eines Mitschülers zu verweisen.</p>
+            <p class="editor-hint">Markiere Wörter und klicke auf <b>fett</b>. Für eine Zwischenüberschrift klickst du in die Zeile und dann auf „Zwischenüberschrift“.
+                Tippe <b>@</b> und den Namen, um auf den Artikel einer Mitschülerin oder eines Mitschülers zu verweisen.</p>
         </main>
 
         <aside class="editor-side">
@@ -201,10 +200,81 @@ require VIEWS . '/partials/head.php';
 const FONT_CSS = <?= json_encode(array_map(fn($f) => $f['css'], ARTICLE_FONTS)) ?>;
 const API_UNSPLASH = <?= json_encode(baseUrl() . '/api/unsplash') ?>;
 
+// Converts between the Markdown that is saved and the HTML shown in the text field.
+// Only what Suchly shows on the website: paragraphs, "## heading", **bold**, *italic*, links and mentions [Name](@id).
+function escapeHtml(text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function mentionTag(name, id) {
+    return '<span class="mention" contenteditable="false" data-id="' + id + '">' + name + '</span>';
+}
+function inlineToHtml(text) {
+    return escapeHtml(text)
+        .replace(/\[([^\]\n]+)\]\(@([a-z0-9]{5})\)/g, (m, name, id) => mentionTag(name, id))
+        .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/(^|[^\w*])\*(\S[^*\n]*?)\*(?!\w)/g, '$1<i>$2</i>')
+        .replace(/\n/g, '<br>');
+}
+function markdownToHtml(markdown) {
+    let html = '';
+    for (let block of markdown.replace(/\r/g, '').split(/\n\s*\n/)) {
+        block = block.trim();
+        if (!block) continue;
+        const heading = block.match(/^#{1,6}\s*([^\n]*)\n?([\s\S]*)$/);
+        if (heading) {
+            html += '<h2>' + inlineToHtml(heading[1]) + '</h2>';
+            block = heading[2].trim();
+            if (!block) continue;
+        }
+        html += '<p>' + inlineToHtml(block) + '</p>';
+    }
+    return html;
+}
+// Puts spaces outside the markers: "** fett **" would not work in Markdown.
+function wrapMarker(marker, text) {
+    if (!text.trim()) return text;
+    return text.match(/^\s*/)[0] + marker + text.trim() + marker + text.match(/\s*$/)[0];
+}
+function inlineToMarkdown(node) {
+    let out = '';
+    for (const child of node.childNodes) {
+        if (child.nodeType === 3) { out += child.nodeValue.replace(/\u00a0/g, ' '); continue; }
+        if (child.nodeType !== 1) continue;
+        const tag = child.tagName;
+        if (child.classList.contains('mention')) out += '[' + child.textContent.replace(/[\[\]]/g, '').trim() + '](@' + child.dataset.id + ')';
+        else if (tag === 'BR') out += '\n';
+        else if (tag === 'B' || tag === 'STRONG') out += wrapMarker('**', inlineToMarkdown(child));
+        else if (tag === 'I' || tag === 'EM') out += wrapMarker('*', inlineToMarkdown(child));
+        else if (tag === 'A' && /^https?:\/\//.test(child.getAttribute('href') || '')) out += '[' + inlineToMarkdown(child) + '](' + child.getAttribute('href') + ')';
+        else if (/^(P|DIV|LI|H[1-6])$/.test(tag)) out += '\n' + inlineToMarkdown(child);
+        else out += inlineToMarkdown(child);
+    }
+    return out;
+}
+function htmlToMarkdown(root) {
+    const blocks = [];
+    let loose = '';
+    const flush = () => { if (loose.trim()) blocks.push(loose.trim()); loose = ''; };
+    for (const child of root.childNodes) {
+        if (child.nodeType === 1 && /^(P|DIV|H[1-6]|BLOCKQUOTE|UL|OL|PRE)$/.test(child.tagName)) {
+            flush();
+            const text = inlineToMarkdown(child).trim();
+            if (!text) continue;
+            blocks.push(/^H/.test(child.tagName) ? '## ' + text.replace(/\s*\n\s*/g, ' ').replace(/\*\*/g, '') : text);
+        } else {
+            loose += inlineToMarkdown({ childNodes: [child] });
+        }
+    }
+    flush();
+    return blocks.join('\n\n');
+}
+
 function editor(state) {
     return {
         ...state,
-        mention: { open: false, start: -1, query: '', index: 0, top: 40 },
+        mention: { open: false, node: null, start: 0, end: 0, query: '', index: 0, top: 40, left: 12 },
+        active: { bold: false, heading: false },
         photos: { open: false, query: '', results: [], message: '' },
 
         fontCss() { return FONT_CSS[this.font] || 'Arial, sans-serif'; },
@@ -224,54 +294,90 @@ function editor(state) {
             return new Set(ids.filter(id => this.people.some(p => p.id === id))).size;
         },
 
-        // The text box is not bound with x-model: changes are written directly into it,
-        // so the cursor stays where it is. "body" is only a copy for the checklist.
-        insertText(text, from, to, cursor) {
-            const el = this.$refs.body;
-            el.focus();
-            el.setRangeText(text, from, to, 'end');
-            if (cursor !== undefined) el.setSelectionRange(cursor, cursor);
-            this.body = el.value;
+        // The text field shows the formatting directly (contenteditable).
+        // "body" always holds the same text as Markdown; only that is saved.
+        init() {
+            const ed = this.editorEl();
+            ed.innerHTML = markdownToHtml(this.body);
+            document.execCommand('defaultParagraphSeparator', false, 'p');
+            ed.addEventListener('input', () => {
+                // Text typed into the empty field gets its own paragraph.
+                if (ed.firstChild && ed.firstChild.nodeType === 3) document.execCommand('formatBlock', false, 'p');
+                if (ed.innerHTML === '<br>' || ed.innerHTML === '<p><br></p>') ed.innerHTML = '';
+                this.sync();
+                this.checkMention();
+            });
+            ed.addEventListener('keydown', e => this.mentionKeys(e));
+            ed.addEventListener('click', () => this.checkMention());
+            // Pasted text arrives as plain text (no colours or fonts from other websites).
+            // Markdown from an AI chat (**bold**, ## heading) becomes formatting right away.
+            ed.addEventListener('paste', e => {
+                e.preventDefault();
+                const text = e.clipboardData.getData('text/plain').replace(/\r/g, '');
+                document.execCommand('insertHTML', false, text.includes('\n') ? markdownToHtml(text) : inlineToHtml(text));
+                this.sync();
+            });
+            ed.addEventListener('drop', e => e.preventDefault());
+            document.addEventListener('selectionchange', () => this.updateActive());
+            this.sync();
+        },
+        // The field is outside of Alpine (x-ignore), so it is found by its id.
+        editorEl() { return document.getElementById('body-editor'); },
+        sync() { this.body = htmlToMarkdown(this.editorEl()); },
+        inEditor() {
+            const sel = window.getSelection();
+            return sel.rangeCount > 0 && this.editorEl().contains(sel.anchorNode);
+        },
+        updateActive() {
+            if (!this.inEditor()) return;
+            this.active.bold = document.queryCommandState('bold');
+            this.active.heading = /^h[1-6]$/i.test(document.queryCommandValue('formatBlock'));
+        },
+        focusEditor() {
+            if (!this.inEditor()) this.editorEl().focus();
         },
 
         // Toolbar
-        wrapBold() {
-            const el = this.$refs.body;
-            const [start, end] = [el.selectionStart, el.selectionEnd];
-            const selected = el.value.slice(start, end) || 'fett';
-            this.insertText('**' + selected + '**', start, end);
-            el.setSelectionRange(start + 2, start + 2 + selected.length);
+        toggleBold() {
+            this.focusEditor();
+            document.execCommand('bold');
+            this.sync();
+            this.updateActive();
         },
-        addHeading() {
-            const el = this.$refs.body;
-            const pos = el.selectionStart;
-            const lineStart = el.value.lastIndexOf('\n', pos - 1) + 1;
-            const lineBefore = el.value.slice(lineStart, pos);
-            // Empty line: heading right here. Otherwise the heading starts a new paragraph.
-            const text = lineBefore.trim() === '' ? '## ' : '\n\n## ';
-            this.insertText(text, pos, el.selectionEnd);
+        toggleHeading() {
+            this.focusEditor();
+            document.execCommand('formatBlock', false, this.active.heading ? 'p' : 'h2');
+            this.sync();
+            this.updateActive();
         },
         startMention() {
-            const el = this.$refs.body;
-            const pos = el.selectionStart;
-            const space = pos > 0 && !/\s/.test(el.value[pos - 1]) ? ' ' : '';
-            this.insertText(space + '@', pos, el.selectionEnd);
+            this.focusEditor();
+            const sel = window.getSelection();
+            const node = sel.anchorNode;
+            const before = node && node.nodeType === 3 ? node.nodeValue.slice(0, sel.anchorOffset) : '';
+            document.execCommand('insertText', false, before && !/\s$/.test(before) ? ' @' : '@');
             this.checkMention();
         },
 
-        // "@" autocomplete
+        // "@" autocomplete: looks at the text right before the cursor.
         checkMention() {
-            const el = this.$refs.body;
-            const before = el.value.slice(0, el.selectionStart);
+            const sel = window.getSelection();
+            const node = sel.anchorNode;
+            if (!this.inEditor() || !sel.isCollapsed || node.nodeType !== 3) { this.mention.open = false; return; }
+            const before = node.nodeValue.slice(0, sel.anchorOffset);
             const match = before.match(/(^|\s)@([\p{L}\d-]*)$/u);
             if (!match) { this.mention.open = false; return; }
-            const lines = before.split('\n').length;
+            const caret = sel.getRangeAt(0).getBoundingClientRect();
+            const wrap = this.$refs.wrap.getBoundingClientRect();
             this.mention = {
                 open: true,
-                start: el.selectionStart - match[2].length - 1,
+                node: node,
+                start: sel.anchorOffset - match[2].length - 1,
+                end: sel.anchorOffset,
                 query: match[2].toLowerCase(),
                 index: 0,
-                top: Math.max(30, Math.min(el.clientHeight - 20, lines * 25.6 + 16 - el.scrollTop)),
+                top: caret.bottom - wrap.top + 4,
+                left: Math.max(0, Math.min(caret.left - wrap.left, wrap.width - 270)),
             };
         },
         // Names that start with the typed letters first, then matches in the title.
@@ -288,10 +394,26 @@ function editor(state) {
             if (event.key === 'Enter' || event.key === 'Tab') { this.insertMention(this.matches()[this.mention.index]); event.preventDefault(); }
             if (event.key === 'Escape') { this.mention.open = false; }
         },
+        // Replaces "@Na" with a name tag that is deleted as a whole.
         insertMention(person) {
-            const el = this.$refs.body;
-            this.insertText('[' + person.name + '](@' + person.id + ')', this.mention.start, el.selectionStart);
+            const range = document.createRange();
+            range.setStart(this.mention.node, this.mention.start);
+            range.setEnd(this.mention.node, this.mention.end);
+            range.deleteContents();
+            const tag = document.createElement('span');
+            tag.className = 'mention';
+            tag.contentEditable = 'false';
+            tag.dataset.id = person.id;
+            tag.textContent = person.name;
+            const space = document.createTextNode('\u00a0');
+            range.insertNode(space);
+            range.insertNode(tag);
+            // Cursor after the space, so typing goes on normally.
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.setPosition(space, 1);
             this.mention.open = false;
+            this.sync();
         },
 
         // Unsplash

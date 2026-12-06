@@ -595,14 +595,23 @@ table.list { width: 100%; border-collapse: collapse; }
 }
 .toolbar button:hover { border-color: #3858e9; color: #3858e9; }
 .body-wrap { position: relative; }
-textarea.body-input {
-    width: 100%; min-height: 380px; resize: vertical; font-size: 16px; line-height: 1.6; border-radius: 0;
-    font-family: Arial, sans-serif;
+.toolbar button.active { background: #e8eefc; border-color: #3858e9; color: #1b3fb8; }
+.body-editor {
+    min-height: 380px; padding: 12px 14px; border: 1px solid #ccc; background: #fff;
+    font-size: 17px; line-height: 1.6; outline: none; overflow-wrap: anywhere;
+}
+.body-editor:focus { border-color: #3858e9; }
+.body-editor:empty::before { content: attr(data-placeholder); color: #999; }
+.body-editor p { margin: 0 0 12px; }
+.body-editor h2 { font-size: 23px; font-weight: bold; margin: 20px 0 6px; line-height: 1.3; color: var(--site); }
+.body-editor > :first-child { margin-top: 0; }
+.body-editor .mention {
+    display: inline-block; padding: 0 8px; border-radius: 12px; line-height: 1.45;
+    background: #e8eefc; color: var(--site); font-weight: bold; cursor: default; white-space: nowrap;
 }
 .editor-hint { font-size: 13px; color: #666; margin: 8px 0 0; line-height: 1.5; }
-.editor-hint code { background: #f0f0f0; padding: 0 3px; }
 .mention-menu {
-    position: absolute; left: 12px; z-index: 10;
+    position: absolute; z-index: 10;
     background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 8px rgba(0,0,0,.15);
     min-width: 260px; max-height: 240px; overflow-y: auto;
 }
