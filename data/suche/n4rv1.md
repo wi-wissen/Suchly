@@ -8,7 +8,7 @@ site_name: Milas Schülerzeitung
 color: #7a2fb8
 font: classic
 ai_used: no
-description: Ich durfte die älteste Drachin im Nebelgebirge besuchen. Sie hat mir verraten, was sie von uns Menschen hält.
+description: Die älteste Drachin aus dem Nebelgebirge war zu Gast in unserem Schulpodcast. Sie hat verraten, was sie von uns Menschen hält.
 image_url: /images/suche/n4rv1.webp
 outgoing_links:
   - k2j8n
@@ -17,7 +17,7 @@ created_at: 2025-11-16T10:00:00Z
 updated_at: 2025-11-16T10:25:00Z
 ---
 
-Für unsere Schülerzeitung durfte ich etwas ganz Besonderes machen: ein Interview mit einem echten **Drachen**! 🐉🎤 Nerwyn lebt seit Jahrhunderten in einer Höhle im Nebelgebirge. Sie hat mir eine Stunde lang Fragen beantwortet (und mich zum Glück nicht gefressen lol).
+Für unseren Schulpodcast durfte ich etwas ganz Besonderes machen: ein Interview mit einem echten **Drachen**! 🐉🎙️ Nerwyn lebt seit Jahrhunderten in einer Höhle im Nebelgebirge und ist extra für uns ins Podcast-Studio gekommen. Dafür mussten wir die Tür aushängen lol. Hier ist das Gespräch zum Nachlesen.
 
 **Mila: Nerwyn, wie alt bist du eigentlich?**
 
@@ -43,4 +43,4 @@ Nerwyn: Das habe ich gehört. Ich habe den Artikel von [Varuna](@k2j8n) gelesen.
 
 Nerwyn: *lacht und es kommt Rauch heraus* Ein kleiner Drache wie bei [Plum](@p7q4r)? Warum nicht. Aber er wird nicht klein bleiben.
 
-Danke, Nerwyn, für das tolle Gespräch! Nächste Woche zeige ich euch Fotos aus ihrer Höhle. 📸
+Danke, Nerwyn, für das tolle Gespräch! Die ganze Folge könnt ihr in der nächsten Pause im Schulradio hören. 🎧
