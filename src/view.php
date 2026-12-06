@@ -175,3 +175,23 @@ function resultUrl($sessionId, $article, $query) {
 function initial($name) {
     return mb_strtoupper(mb_substr(trim(decodeStored($name)), 0, 1)) ?: '?';
 }
+
+/**
+ * Source links [1] [2] [3] for the overview box: the articles of the stored AI overview,
+ * otherwise the current top results.
+ */
+function overviewSourceUrls($sessionId, $query, $ranked, $articles, $aiSummary) {
+    $urls = [];
+    if ($aiSummary) {
+        foreach ($aiSummary['article_ids'] as $i => $id) {
+            if (isset($articles[$id])) {
+                $urls[$i + 1] = resultUrl($sessionId, $articles[$id], $query);
+            }
+        }
+        return $urls;
+    }
+    foreach (array_slice($ranked, 0, OVERVIEW_SOURCES) as $i => $entry) {
+        $urls[$i + 1] = resultUrl($sessionId, $entry['article'], $query);
+    }
+    return $urls;
+}
