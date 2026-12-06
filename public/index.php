@@ -167,6 +167,17 @@ switch (true) {
             $context['ads'] = $ads;
             $context['sentences'] = collectSentences($ranked, $terms);
             $context['aiSummary'] = getStoredSummary($session, $terms);
+            // When the AI is switched on, a teacher's search creates the AI overview once.
+            // It is stored, so the kids see the same answer when they search for these words.
+            $context['aiNotice'] = '';
+            if (!$context['aiSummary'] && $isAdmin && !$isDemo && aiEnabled($session) && !empty($ranked)) {
+                try {
+                    createAiSummary($sessionId, $query, $terms, $ranked);
+                    $context['aiSummary'] = getStoredSummary(loadSession($sessionId), $terms);
+                } catch (Exception $ex) {
+                    $context['aiNotice'] = $ex->getMessage();
+                }
+            }
         }
         render($route, $context);
 
@@ -188,6 +199,10 @@ switch (true) {
                 $_SESSION['success'] = 'Die KI-Übersicht wurde erstellt.';
             } catch (Exception $ex) {
                 $_SESSION['error'] = $ex->getMessage();
+            }
+            // "Neu erzeugen" in the overview box above the results leads back there.
+            if (($_POST['back'] ?? '') === 'search') {
+                redirect(url($sessionId, 'search', ['q' => $query]));
             }
             redirect(url($sessionId, 'overview', ['q' => $query, 'tab' => 'ai']));
         }

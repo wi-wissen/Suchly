@@ -1,7 +1,7 @@
 <?php
 /**
  * Results page ("Alle"): ads, overview, results, and – if released – the points panel on the right.
- * Variables: $ranked, $ads, $sentences, $aiSummary + common class variables
+ * Variables: $ranked, $ads, $sentences, $aiSummary, $aiNotice + common class variables
  */
 $title = $query . ' – Suchly';
 $alpine = true;
@@ -79,8 +79,19 @@ require VIEWS . '/partials/head.php';
         </div>
         <?php if ($aiSummary): ?>
             <p><?= renderCitations($aiSummary['text'], $sourceUrls) ?></p>
+            <div class="overview-cache">
+                <span>Gespeicherte Antwort vom <?= e(date('d.m. \u\m H:i', strtotime($aiSummary['created_at']))) ?> Uhr. Seitdem können sich die Artikel und die Rangliste geändert haben.</span>
+                <?php if ($isAdmin && !$isDemo && aiEnabled($session)): ?>
+                    <form method="post" action="<?= e(url($sessionId, 'overview', ['q' => $query])) ?>">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="back" value="search">
+                        <button class="btn btn-small" type="submit" <?= aiRemainingToday($session) <= 0 ? 'disabled' : '' ?>>Neu erzeugen</button>
+                    </form>
+                <?php endif; ?>
+            </div>
         <?php else: ?>
             <p><?php foreach ($sentences as $s): ?><?= boldTerms(e($s['text']), $terms) ?> <a class="cite" href="<?= e($sourceUrls[$s['number']]) ?>"><?= $s['number'] ?></a> <?php endforeach; ?></p>
+            <?php if (!empty($aiNotice)): ?><p class="overview-cache">KI-Übersicht nicht erstellt: <?= e($aiNotice) ?></p><?php endif; ?>
         <?php endif; ?>
     </section>
     <?php endif; ?>

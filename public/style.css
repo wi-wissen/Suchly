@@ -672,3 +672,14 @@ table.list { width: 100%; border-collapse: collapse; }
 @media print {
     .visit-bar, .site-footer { display: none; }
 }
+
+/* Toast for success messages: bottom right, does not move the page, fades out after a few seconds. */
+.toast {
+    position: fixed; right: 24px; bottom: 24px; z-index: 100;
+    max-width: 360px; padding: 12px 18px; border-radius: 4px;
+    background: #202124; color: #fff; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.25);
+    animation: toast-out .4s ease-in 3.5s forwards;
+}
+@keyframes toast-out { to { opacity: 0; visibility: hidden; transform: translateY(8px); } }
+.overview-cache { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12px; color: #70757a; }
+.overview-cache form { margin: 0; flex-shrink: 0; }

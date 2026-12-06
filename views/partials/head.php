@@ -13,7 +13,7 @@
     <link rel="icon" href="<?= baseUrl() ?>/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="<?= baseUrl() ?>/apple-touch-icon.png">
     <link rel="manifest" href="<?= baseUrl() ?>/site.webmanifest">
-    <link rel="stylesheet" href="<?= baseUrl() ?>/style.css?v=3">
+    <link rel="stylesheet" href="<?= baseUrl() ?>/style.css?v=4">
 <?php if (!empty($fonts)): ?>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=fraunces:400,700|inter:400,700|comic-neue:400,700|courier-prime:400,700">

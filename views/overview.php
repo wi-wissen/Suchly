@@ -79,7 +79,7 @@ require VIEWS . '/partials/head.php';
                 <?php elseif (!aiEnabled($session)): ?>
                     Die KI ist für diese Klasse ausgeschaltet. <?= $isAdmin ? 'Du kannst sie im Lehrer:in-Bereich unter „Übersicht“ einschalten.' : 'Nur die Lehrer:in kann sie einschalten.' ?>
                 <?php elseif (!$isAdmin): ?>
-                    Nur die Lehrer:in kann eine KI-Übersicht erzeugen.
+                    Sie entsteht, wenn die Lehrer:in danach sucht.
                 <?php endif; ?>
             </div>
         <?php endif; ?>

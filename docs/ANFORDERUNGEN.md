@@ -95,7 +95,8 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
   - OpenAI-kompatible Schnittstelle. In `config.php` stehen **Basis-URL**, Schlüssel und Modell (kein OpenAI-Zwang).
   - Ohne Eintrag gibt es nur den Satz-Sammler.
   - Auch wenn sie eingerichtet ist, ist die KI für jede Klasse erst **aus**. Die Lehrer:in schaltet sie im Reiter „Übersicht“ ein: erst nach einem Datenschutzhinweis (Suchanfrage und die 3 besten Artikel gehen an den Anbieter, z. B. OpenRouter) und einem Häkchen „Ich habe den Hinweis gelesen“.
-  - Nur die Lehrer:in löst eine Übersicht aus. Das Ergebnis wird gespeichert, damit es nur einmal kostet. Obergrenze pro Tag (z. B. 5).
+  - Ist die KI eingeschaltet, entsteht die Übersicht automatisch, wenn die Lehrer:in sucht und es zu diesen Suchwörtern noch keine gibt. Das Ergebnis wird gespeichert, damit es nur einmal kostet. Obergrenze pro Tag (z. B. 5).
+  - Kinder sehen bei derselben Suche die gespeicherte Antwort mit dem Hinweis „Gespeicherte Antwort vom … Seitdem können sich die Artikel und die Rangliste geändert haben.“ Die Lehrer:in hat dort den Knopf „Neu erzeugen“.
   - Fester Prompt als **Systemnachricht**. Suchanfrage und Artikel kommen getrennt als **User-Nachricht**, damit sie den Auftrag nicht ändern können; Anweisungen in Artikeln soll die KI nicht befolgen. Prompt und Quellen sind für die Kinder sichtbar.
   - Grenzen gegen Spam: Suchanfrage höchstens 100 Zeichen, jeder Artikel höchstens 2000 Zeichen (Rest abgeschnitten), Antwort höchstens 1000 Tokens (inklusive Nachdenken) und höchstens 600 Zeichen.
   - Nachdenken aus (`AI_REASONING_EFFORT = 'off'`). Bei `gpt-oss-20b` lässt es sich nicht abschalten, nur mit `low` verkürzen – viele Rechenzentren ignorieren das aber.
@@ -127,7 +128,8 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
     - Schritt 3 · Verweise: Eingehende Verweise · Ausgehende Verweise · Gewichtete Verweise (Faktor in %)
     - Schritt 4 · Spam-Filter: Suchwort-Spam-Strafe (pro Vorkommnis)
   - Neu dazu (als zusätzliche Regeln, ersetzen nichts): Obergrenze „höchstens N-mal je Suchwort“ bei „Suchwort im Text“ · „Zu viele Suchwörter“ (ab X % Anteil, Abzug) · „Wiederholte Sätze“ (Abzug je Wiederholung).
-  - Daneben die aktuelle Rangliste, die sich beim Umschalten sofort ändert.
+  - Gespeichert wird erst mit dem Knopf „Speichern“. Daneben die aktuelle Rangliste, die sich nach dem Speichern ändert.
+- ✅ Meldungen wie „Gespeichert.“ erscheinen als kleiner Hinweis unten rechts, der von selbst verschwindet. Das Layout verrutscht dadurch nicht. Fehler bleiben oben stehen.
 - ✅ **Werbung:** ein/aus, Budget, Preisvorlage, Budget zurücksetzen.
 - ✅ **Übersicht:** Satz-Sammler immer an. Echte KI nur, wenn in `config.php` eingerichtet und von der Lehrer:in nach dem Datenschutzhinweis eingeschaltet.
 - ✅ **Artikel:** Liste mit Bearbeiten und Löschen.
