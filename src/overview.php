@@ -115,7 +115,8 @@ function aiRemainingToday($session) {
 function aiPrompt() {
     return "Du schreibst die Übersicht über den Ergebnissen einer Suchmaschine, mit der eine 7. Klasse lernt, wie Suchmaschinen funktionieren.\n"
         . "Du bekommst eine Suchanfrage und bis zu drei Artikel, die Schülerinnen und Schüler geschrieben haben.\n"
-        . "- Beantworte die Suchanfrage in höchstens 3 kurzen Sätzen.\n"
+        . "- Gib in höchstens 3 kurzen Sätzen wieder, was die Artikel zur Suchanfrage sagen.\n"
+        . "- Wenn die Artikel die Suchanfrage nicht erklären, erkläre sie auch nicht. Gib dann nur wieder, worum es in den Artikeln geht.\n"
         . "- Schreibe einfach und auf Deutsch, in der dritten Person (nicht „ich“).\n"
         . "- Benutze nur, was in den Artikeln steht. Erfinde nichts dazu.\n"
         . "- Jeder Satz endet mit der Nummer des Artikels, aus dem er stammt, z. B.: Drachen können Feuer spucken [2].\n"
