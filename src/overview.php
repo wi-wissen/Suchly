@@ -15,7 +15,7 @@ const OVERVIEW_SOURCES = 3;
 // Limits for the AI, so spam articles cannot make a request long or expensive.
 const AI_MAX_QUERY_CHARS = 100;
 const AI_MAX_ARTICLE_CHARS = 2000;   // per article, the rest is cut off
-const AI_MAX_TOKENS = 1000;          // reasoning models also "think" within this limit
+const AI_MAX_TOKENS = 1000;          // if a model thinks, the thinking counts towards this limit
 const AI_MAX_SUMMARY_CHARS = 600;    // longer answers are cut after the last full sentence
 
 /**
@@ -183,9 +183,13 @@ function createAiSummary($sessionId, $query, $terms, $ranked) {
         'max_tokens' => AI_MAX_TOKENS,
         'temperature' => 0.3,
     ];
-    // Reasoning models: think only briefly, so the answer fits into the token limit.
-    if (defined('AI_REASONING_EFFORT') && AI_REASONING_EFFORT !== '') {
-        $payload['reasoning_effort'] = AI_REASONING_EFFORT;
+    // Reasoning models: thinking costs tokens. 'off' switches it off (OpenRouter format),
+    // 'low' etc. keeps it short (OpenAI format).
+    $reasoning = defined('AI_REASONING_EFFORT') ? AI_REASONING_EFFORT : '';
+    if ($reasoning === 'off') {
+        $payload['reasoning'] = ['enabled' => false];
+    } elseif ($reasoning !== '') {
+        $payload['reasoning_effort'] = $reasoning;
     }
 
     $ch = curl_init(rtrim(AI_BASE_URL, '/') . '/chat/completions');

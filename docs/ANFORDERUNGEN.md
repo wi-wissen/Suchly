@@ -4,7 +4,7 @@ Stand: 06.12.2026
 Mockup: https://claude.ai/artifact/7Kdd2WPnaKHatennJxRY8Q
 
 > **Status:** Alle mit ✅ markierten Punkte sind im Branch `claude/gallant-keller-rnej8q` umgesetzt (siehe Pull Request #1).
-> Die echte KI ist mit OpenRouter und dem Modell `openai/gpt-oss-20b` getestet.
+> Die echte KI ist mit OpenRouter getestet. Modell: `deepseek/deepseek-v4-flash` ohne Nachdenken – im Test etwa 2,5-mal günstiger pro Übersicht als `openai/gpt-oss-20b`, schneller und mit kürzeren Sätzen.
 > Für die offenen Fragen (❓) ist jeweils eine vorläufige Lösung eingebaut, siehe Abschnitt 7.
 
 Legende: ✅ entschieden · ❓ offen · ❌ verworfen
@@ -98,7 +98,7 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
   - Nur die Lehrer:in löst eine Übersicht aus. Das Ergebnis wird gespeichert, damit es nur einmal kostet. Obergrenze pro Tag (z. B. 5).
   - Fester Prompt als **Systemnachricht**. Suchanfrage und Artikel kommen getrennt als **User-Nachricht**, damit sie den Auftrag nicht ändern können; Anweisungen in Artikeln soll die KI nicht befolgen. Prompt und Quellen sind für die Kinder sichtbar.
   - Grenzen gegen Spam: Suchanfrage höchstens 100 Zeichen, jeder Artikel höchstens 2000 Zeichen (Rest abgeschnitten), Antwort höchstens 1000 Tokens (inklusive Nachdenken) und höchstens 600 Zeichen.
-  - Nachdenken so knapp wie möglich (`AI_REASONING_EFFORT`, Standard `low`). Ganz abschalten lässt es sich bei `gpt-oss-20b` nicht.
+  - Nachdenken aus (`AI_REASONING_EFFORT = 'off'`). Bei `gpt-oss-20b` lässt es sich nicht abschalten, nur mit `low` verkürzen – viele Rechenzentren ignorieren das aber.
   - Namen werden nicht ersetzt.
 
 ### 6 · Werbung

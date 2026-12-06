@@ -20,7 +20,7 @@ define('SITE_HOST', '');
 // Even when set up, every teacher has to switch the AI on for the class after a privacy notice.
 define('AI_BASE_URL', '');       // e.g. 'https://openrouter.ai/api/v1'
 define('AI_API_KEY', '');
-define('AI_MODEL', '');          // e.g. 'openai/gpt-oss-20b' (tested, cheap and good enough)
+define('AI_MODEL', '');          // e.g. 'deepseek/deepseek-v4-flash' (tested: cheapest per summary)
 define('AI_PROVIDER', '');       // name in the privacy notice, e.g. 'OpenRouter' (empty: host of AI_BASE_URL)
-define('AI_REASONING_EFFORT', 'low'); // for reasoning models: 'low' keeps answers fast and cheap; '' to leave out
+define('AI_REASONING_EFFORT', 'off'); // 'off' (OpenRouter), 'low' (OpenAI format) or '' to leave out
 define('AI_DAILY_LIMIT', 5);     // AI summaries per class and day
