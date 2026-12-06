@@ -48,7 +48,7 @@ function siteHost() {
     if (defined('SITE_HOST') && SITE_HOST !== '') {
         return SITE_HOST;
     }
-    return $_SERVER['HTTP_HOST'] ?? 'suchly.wi7.net';
+    return $_SERVER['HTTP_HOST'] ?? 'localhost';
 }
 
 /**
