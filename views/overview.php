@@ -76,6 +76,8 @@ require VIEWS . '/partials/head.php';
                 Zu dieser Suche gibt es noch keine KI-Übersicht.
                 <?php if (!aiConfigured()): ?>
                     Auf diesem Server ist keine KI eingerichtet. Deshalb zeigt Suchly die Übersicht vom Satz-Sammler.
+                <?php elseif (!aiEnabled($session)): ?>
+                    Die KI ist für diese Klasse ausgeschaltet. <?= $isAdmin ? 'Du kannst sie im Lehrer:in-Bereich unter „Übersicht“ einschalten.' : 'Nur die Lehrer:in kann sie einschalten.' ?>
                 <?php elseif (!$isAdmin): ?>
                     Nur die Lehrer:in kann eine KI-Übersicht erzeugen.
                 <?php endif; ?>
@@ -90,10 +92,10 @@ require VIEWS . '/partials/head.php';
             <div class="source"><b>[<?= $i + 1 ?>] <?= e($firstName($entry['article'])) ?> · Platz <?= $entry['rank'] ?></b> –
                 <a href="<?= e($sourceUrls[$i + 1]) ?>"><?= e(decodeStored($entry['article']['title'])) ?></a></div>
         <?php endforeach; ?>
-        <p class="muted small">Vorher ersetzt Suchly alle Namen durch „Person A“, „Person B“ … – so erfährt der KI-Anbieter nicht, wer was geschrieben hat.</p>
+        <p class="muted small">Jeder Artikel wird nach <?= AI_MAX_ARTICLE_CHARS ?> Zeichen abgeschnitten.</p>
 
         <h2 class="rule-group">Schritt 3 · Der Auftrag an die KI (Prompt)</h2>
-        <div class="prompt"><?= e($aiSummary['prompt'] ?? aiPrompt($query)) ?></div>
+        <div class="prompt"><?= e($aiSummary['prompt'] ?? aiPrompt()) ?></div>
 
         <h2 class="rule-group">Schritt 4 · Die Antwort der KI</h2>
         <?php if ($aiSummary): ?>
@@ -103,7 +105,7 @@ require VIEWS . '/partials/head.php';
             <p class="muted">Noch keine Antwort.</p>
         <?php endif; ?>
 
-        <?php if ($isAdmin && aiConfigured() && !$isDemo && !empty($ranked)): ?>
+        <?php if ($isAdmin && aiEnabled($session) && !$isDemo && !empty($ranked)): ?>
             <form method="post" action="<?= e(url($sessionId, 'overview', ['q' => $query])) ?>" class="save-bar">
                 <?= csrfField() ?>
                 <button class="btn btn-primary" type="submit" <?= aiRemainingToday($session) <= 0 ? 'disabled' : '' ?>><?= $aiSummary ? 'Neu erzeugen' : 'KI-Übersicht erzeugen' ?></button>

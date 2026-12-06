@@ -4,7 +4,7 @@ Stand: 06.12.2026
 Mockup: https://claude.ai/artifact/7Kdd2WPnaKHatennJxRY8Q
 
 > **Status:** Alle mit ✅ markierten Punkte sind im Branch `claude/gallant-keller-rnej8q` umgesetzt (siehe Pull Request #1).
-> Ausnahme: die echte KI ist eingebaut, aber nur mit einem eigenen Anbieter in `config.php` nutzbar und nicht gegen einen echten Anbieter getestet.
+> Die echte KI ist mit OpenRouter und dem Modell `openai/gpt-oss-20b` getestet.
 > Für die offenen Fragen (❓) ist jeweils eine vorläufige Lösung eingebaut, siehe Abschnitt 7.
 
 Legende: ✅ entschieden · ❓ offen · ❌ verworfen
@@ -94,9 +94,12 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
 - ✅ **Echte KI (optional):**
   - OpenAI-kompatible Schnittstelle. In `config.php` stehen **Basis-URL**, Schlüssel und Modell (kein OpenAI-Zwang).
   - Ohne Eintrag gibt es nur den Satz-Sammler.
+  - Auch wenn sie eingerichtet ist, ist die KI für jede Klasse erst **aus**. Die Lehrer:in schaltet sie im Reiter „Übersicht“ ein: erst nach einem Datenschutzhinweis (Suchanfrage und die 3 besten Artikel gehen an den Anbieter, z. B. OpenRouter) und einem Häkchen „Ich habe den Hinweis gelesen“.
   - Nur die Lehrer:in löst eine Übersicht aus. Das Ergebnis wird gespeichert, damit es nur einmal kostet. Obergrenze pro Tag (z. B. 5).
-  - Fester Prompt. Prompt und Quellen sind für die Kinder sichtbar.
-  - ❓ Datenschutz: Vornamen gehen an den Anbieter. Lösung (Namen ersetzen / EU-Anbieter) mit der Schule klären.
+  - Fester Prompt als **Systemnachricht**. Suchanfrage und Artikel kommen getrennt als **User-Nachricht**, damit sie den Auftrag nicht ändern können; Anweisungen in Artikeln soll die KI nicht befolgen. Prompt und Quellen sind für die Kinder sichtbar.
+  - Grenzen gegen Spam: Suchanfrage höchstens 100 Zeichen, jeder Artikel höchstens 2000 Zeichen (Rest abgeschnitten), Antwort höchstens 1000 Tokens (inklusive Nachdenken) und höchstens 600 Zeichen.
+  - Nachdenken so knapp wie möglich (`AI_REASONING_EFFORT`, Standard `low`). Ganz abschalten lässt es sich bei `gpt-oss-20b` nicht.
+  - Namen werden nicht ersetzt.
 
 ### 6 · Werbung
 - ✅ Die Lehrer:in schaltet Werbung ein und legt das **Werbebudget pro Kind in Euro** fest (Vorschlag: 20 €).
@@ -126,7 +129,7 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
   - Neu dazu (als zusätzliche Regeln, ersetzen nichts): Obergrenze „höchstens N-mal je Suchwort“ bei „Suchwort im Text“ · „Zu viele Suchwörter“ (ab X % Anteil, Abzug) · „Wiederholte Sätze“ (Abzug je Wiederholung).
   - Daneben die aktuelle Rangliste, die sich beim Umschalten sofort ändert.
 - ✅ **Werbung:** ein/aus, Budget, Preisvorlage, Budget zurücksetzen.
-- ✅ **Übersicht:** Satz-Sammler immer an. Echte KI nur, wenn in `config.php` eingerichtet.
+- ✅ **Übersicht:** Satz-Sammler immer an. Echte KI nur, wenn in `config.php` eingerichtet und von der Lehrer:in nach dem Datenschutzhinweis eingeschaltet.
 - ✅ **Artikel:** Liste mit Bearbeiten und Löschen.
 
 ## 4. Suche und Ranking
@@ -169,5 +172,5 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
 1. Begriffe „Klasse“ / „Klassen-Code“ / „Lehrer:in-Code“ bestätigen. → Vorläufig so auf der Oberfläche verwendet.
 2. Teilwörter oder nur ganze Wörter bei der Suche? → Vorläufig wie bisher Teilwörter („schule“ findet auch „Grundschule“).
 3. Checkliste im Editor: fest oder von der Lehrer:in festgelegt? → Vorläufig: feste Punkte (Überschrift und Unterüberschrift, Titelbild), dazu „mind. N Sätze“ und „mind. N Verweise“, die die Lehrer:in im Reiter „Klasse“ einstellt (Standard 8 und 3).
-4. Datenschutz bei echter KI. → Vorläufig: Namen werden vor dem Senden durch „Person A“, „Person B“ … ersetzt. Mit der Schule klären, welcher Anbieter erlaubt ist.
+4. Datenschutz bei echter KI. → Die Lehrer:in schaltet die KI pro Klasse ausdrücklich ein, nach einem Hinweis, dass die Texte an den Anbieter (z. B. OpenRouter) gehen. Namen werden nicht ersetzt. Mit der Schule klären, welcher Anbieter erlaubt ist.
 5. Vorschau beim Darüberfahren über einen Verweis (3.3). → Nicht eingebaut.

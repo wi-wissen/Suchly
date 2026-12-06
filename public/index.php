@@ -373,6 +373,11 @@ function updateSettings($sessionId, $tab, $input) {
         }
     }
 
+    // The AI is switched on only after the teacher has confirmed the privacy notice.
+    if ($tab === 'overview') {
+        $session['ai']['enabled'] = aiConfigured() && !empty($input['ai_enabled']) && !empty($input['privacy_confirmed']);
+    }
+
     if ($tab === 'ads') {
         $session['ads']['enabled'] = !empty($input['ads_enabled']);
         $budget = parseEuroToCents($input['budget'] ?? '');

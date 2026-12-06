@@ -54,7 +54,7 @@ function normalizeSession($sessionId, $data) {
     $data['scoring_rules'] = mergeRules(getDefaultScoringRules(), $data['scoring_rules'] ?? []);
     $data['checklist'] = array_merge(getDefaultChecklist(), $data['checklist'] ?? []);
     $data['ads'] = array_merge(getDefaultAdSettings(), $data['ads'] ?? []);
-    $data['ai'] = array_merge(['used_today' => 0, 'day' => '', 'summaries' => []], $data['ai'] ?? []);
+    $data['ai'] = array_merge(['enabled' => false, 'used_today' => 0, 'day' => '', 'summaries' => []], $data['ai'] ?? []);
 
     return $data;
 }

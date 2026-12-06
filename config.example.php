@@ -17,7 +17,10 @@ define('SITE_HOST', '');
 
 // Optional: real AI for the overview above the results (any OpenAI-compatible API).
 // Without these settings Suchly only uses the sentence collector ("Satz-Sammler").
-define('AI_BASE_URL', '');       // e.g. 'https://api.example.com/v1'
+// Even when set up, every teacher has to switch the AI on for the class after a privacy notice.
+define('AI_BASE_URL', '');       // e.g. 'https://openrouter.ai/api/v1'
 define('AI_API_KEY', '');
-define('AI_MODEL', '');          // e.g. 'mistral-small-latest'
+define('AI_MODEL', '');          // e.g. 'openai/gpt-oss-20b' (tested, cheap and good enough)
+define('AI_PROVIDER', '');       // name in the privacy notice, e.g. 'OpenRouter' (empty: host of AI_BASE_URL)
+define('AI_REASONING_EFFORT', 'low'); // for reasoning models: 'low' keeps answers fast and cheap; '' to leave out
 define('AI_DAILY_LIMIT', 5);     // AI summaries per class and day

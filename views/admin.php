@@ -219,10 +219,31 @@ require VIEWS . '/partials/head.php';
             <div class="box">
                 <h2>Echte KI</h2>
                 <?php if (aiConfigured()): ?>
-                    <p>Eingerichtet (Modell: <b><?= e(AI_MODEL) ?></b>). Heute noch <b><?= aiRemainingToday($session) ?> von <?= aiDailyLimit() ?></b> KI-Übersichten.</p>
-                    <p>So geht’s: Such mit der Klasse etwas, klick über den Ergebnissen auf „Wie ist das entstanden?“ und dann auf „Sprachmodell“. Dort kannst nur du eine KI-Übersicht erzeugen. Sie wird gespeichert und allen gezeigt.</p>
-                    <p class="muted small">Vor dem Senden ersetzt Suchly alle Namen durch „Person A“, „Person B“ … Kläre trotzdem mit deiner Schule, ob ihr den Anbieter nutzen dürft.</p>
-                    <p><a class="btn" href="<?= e(url($sessionId, 'overview', ['q' => $session['default_query'], 'tab' => 'ai'])) ?>">Für die Standardsuche öffnen</a></p>
+                    <form method="post" action="<?= e(url($sessionId, 'admin/update')) ?>" style="margin-bottom:24px">
+                        <?= csrfField() ?>
+                        <input type="hidden" name="tab" value="overview">
+                        <?php if (aiEnabled($session)): ?>
+                            <p><b>Eingeschaltet</b> (Modell: <b><?= e(AI_MODEL) ?></b> über <?= e(aiProviderName()) ?>). Heute noch <b><?= aiRemainingToday($session) ?> von <?= aiDailyLimit() ?></b> KI-Übersichten.</p>
+                            <p>So geht’s: Such mit der Klasse etwas, klick über den Ergebnissen auf „Wie ist das entstanden?“ und dann auf „Sprachmodell“. Dort kannst nur du eine KI-Übersicht erzeugen. Sie wird gespeichert und allen gezeigt.</p>
+                            <p>
+                                <a class="btn" href="<?= e(url($sessionId, 'overview', ['q' => $session['default_query'], 'tab' => 'ai'])) ?>">Für die Standardsuche öffnen</a>
+                                <button class="btn" type="submit" name="ai_enabled" value="0" <?= $readonly ?>>KI ausschalten</button>
+                            </p>
+                        <?php else: ?>
+                            <p>Auf diesem Server ist eine KI eingerichtet (Modell: <b><?= e(AI_MODEL) ?></b>). Für diese Klasse ist sie <b>ausgeschaltet</b>.</p>
+                            <div class="alert alert-info">
+                                <b>Datenschutz:</b> Wenn du eine KI-Übersicht erzeugst, schickt Suchly die Suchanfrage und Überschrift und Text der <?= OVERVIEW_SOURCES ?> bestplatzierten Artikel an <b><?= e(aiProviderName()) ?></b>.
+                                <?= e(aiProviderName()) ?> gibt die Anfrage an den Anbieter des Modells weiter.
+                                Kläre mit deiner Schule, ob ihr diesen Anbieter nutzen dürft.
+                            </div>
+                            <input type="hidden" name="ai_enabled" value="1">
+                            <label class="check" style="margin:12px 0">
+                                <input type="checkbox" name="privacy_confirmed" value="1" required <?= $readonly ?>>
+                                <span>Ich habe den Hinweis gelesen. Die Texte der Kinder dürfen an <?= e(aiProviderName()) ?> geschickt werden.</span>
+                            </label>
+                            <button class="btn btn-primary" type="submit" <?= $readonly ?>>KI für diese Klasse einschalten</button>
+                        <?php endif; ?>
+                    </form>
                 <?php else: ?>
                     <p>Noch nicht eingerichtet. Adresse, Schlüssel und Modell eines OpenAI-kompatiblen Anbieters gehören in die Datei <code>config.php</code> (<code>AI_BASE_URL</code>, <code>AI_API_KEY</code>, <code>AI_MODEL</code>). Ohne KI zeigt Suchly die Übersicht vom Satz-Sammler.</p>
                 <?php endif; ?>
