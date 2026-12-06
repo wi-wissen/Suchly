@@ -115,9 +115,8 @@ Legende: ✅ entschieden · ❓ offen · ❌ verworfen
 
 ### 7 · Lehrer:in-Bereich
 In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
-- ✅ **Klasse:** Klassen-Code, Thema, Standardsuche.
+- ✅ **Klasse:** Klassen-Code, Häkchen **„Punkte für die Klasse freigeben“** (Aus = Suchly sieht aus wie eine normale Suchmaschine. An = Punkte und Erklärungen überall sichtbar), Thema, Standardsuche.
 - ✅ **Ranking-Regeln:**
-  - Häkchen **„Punkte für die Klasse freigeben“**. Aus = Suchly sieht aus wie eine normale Suchmaschine. An = Punkte und Erklärungen überall sichtbar.
   - **Alle bisherigen Regeln bleiben unbedingt erhalten** (mit Häkchen und ihren Einstellwerten), nur in Schritte gruppiert:
     - Schritt 1 · Suchwörter: Suchwort in Überschrift · Suchwort im Text · Keyword-Dichte (Faktor)
     - Schritt 2 · Gestaltung: Bild vorhanden · Optimale Textlänge (Ziel-Wortanzahl und Punkte)

@@ -73,6 +73,13 @@ require VIEWS . '/partials/head.php';
                         <span class="muted" style="margin-left:12px"><?= e(siteHost() . baseUrl() . '/' . $sessionId) ?></span>
                         <?php if (!$isDemo): ?><a style="margin-left:12px" href="<?= e(url($sessionId, 'created')) ?>">Groß zeigen</a><?php endif; ?></div>
                 </div>
+                <div class="release">
+                    <label class="check">
+                        <input type="checkbox" name="show_scores" value="1" <?= $session['show_scores'] ? 'checked' : '' ?> <?= $readonly ?>>
+                        <span><b>Punkte für die Klasse freigeben</b><br>
+                        <span class="muted">Aus: Suchly sieht aus wie eine normale Suchmaschine. An: Die Kinder sehen bei jedem Ergebnis Platz und Punkte, die Erklärung dazu und die Rangliste. Welche Regeln zählen, stellst du unter „Ranking-Regeln“ ein.</span></span>
+                    </label>
+                </div>
                 <label class="field">
                     <span>Thema</span>
                     <input type="text" name="topic" value="<?= e($session['topic']) ?>" maxlength="60" <?= $readonly ?>>
@@ -96,18 +103,11 @@ require VIEWS . '/partials/head.php';
 
         <?php if ($tab === 'rules'): ?>
             <h1>Ranking-Regeln</h1>
-            <p class="lead">Tipp: Schaltet die Regeln Stunde für Stunde dazu. So sieht die Klasse, was jede Regel verändert.</p>
+            <p class="lead"><?= $session['show_scores'] ? 'Die Punkte sind für die Klasse freigegeben.' : 'Die Punkte sind für die Klasse noch nicht freigegeben (siehe „Klasse“). Nur du siehst sie.' ?> Tipp: Schaltet die Regeln Stunde für Stunde dazu. So sieht die Klasse, was jede Regel verändert.</p>
             <div class="admin-cols">
             <form method="post" action="<?= e(url($sessionId, 'admin/update')) ?>" x-data @change="$el.requestSubmit()">
                 <?= csrfField() ?>
                 <input type="hidden" name="tab" value="rules">
-                <div class="release">
-                    <label class="check">
-                        <input type="checkbox" name="show_scores" value="1" <?= $session['show_scores'] ? 'checked' : '' ?> <?= $readonly ?>>
-                        <span><b>Punkte für die Klasse freigeben</b><br>
-                        <span class="muted">Aus: Suchly sieht aus wie eine normale Suchmaschine. An: Die Kinder sehen bei jedem Ergebnis Platz und Punkte, die Erklärung dazu und die Rangliste.</span></span>
-                    </label>
-                </div>
 
                 <h2 class="rule-group">Schritt 1 · Suchwörter <small>– zählt für jedes Suchwort einzeln</small></h2>
                 <?php

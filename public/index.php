@@ -344,6 +344,7 @@ function updateSettings($sessionId, $tab, $input) {
     $session = loadSession($sessionId);
 
     if ($tab === 'class') {
+        $session['show_scores'] = !empty($input['show_scores']);
         $topic = trim(strip_tags($input['topic'] ?? ''));
         if ($topic !== '') {
             $session['topic'] = mb_substr($topic, 0, 60);
@@ -357,7 +358,6 @@ function updateSettings($sessionId, $tab, $input) {
     }
 
     if ($tab === 'rules') {
-        $session['show_scores'] = !empty($input['show_scores']);
         foreach (getDefaultScoringRules() as $key => $default) {
             $rule = $session['scoring_rules'][$key];
             $rule['enabled'] = !empty($input['rules'][$key]['enabled']);

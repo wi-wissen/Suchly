@@ -29,13 +29,13 @@ require VIEWS . '/partials/head.php';
     <section class="steps" aria-label="So funktioniert’s">
         <div class="step">
             <span class="num">Schritt 1</span>
-            <b>Lehrer:in legt eine Suchmaschine für die Klasse an</b>
-            <p>mit einem Thema und einem Klassen-Code</p>
+            <b>Lehrer:in legt eine Klasse an</b>
+            <p>mit Thema und Klassen-Code</p>
         </div>
         <div class="step">
             <span class="num">Schritt 2</span>
             <b>Die Klasse schreibt Artikel</b>
-            <p>und verweist dabei aufeinander</p>
+            <p>und verweist aufeinander</p>
         </div>
         <div class="step">
             <span class="num">Schritt 3</span>
@@ -47,7 +47,7 @@ require VIEWS . '/partials/head.php';
     <section class="landing-forms">
         <form class="box" action="<?= baseUrl() ?>/join" method="get">
             <h2>Mit deiner Klasse mitmachen</h2>
-            <p>Gib den Klassen-Code ein, den deine Lehrer:in an die Tafel schreibt.</p>
+            <p>Gib den Klassen-Code von der Tafel ein.</p>
             <div class="inline-form">
                 <label class="visually-hidden" for="code">Klassen-Code</label>
                 <input id="code" type="text" name="code" placeholder="z. B. k7b2x" maxlength="5" autocomplete="off" autocapitalize="none" required>
@@ -58,7 +58,7 @@ require VIEWS . '/partials/head.php';
         <form class="box" action="<?= baseUrl() ?>/create" method="post">
             <?= csrfField() ?>
             <h2>Für Lehrer:innen: Klasse anlegen</h2>
-            <p>Zu welchem Thema schreibt deine Klasse?</p>
+            <p>Zu welchem Thema schreibt die Klasse?</p>
             <div class="inline-form">
                 <label class="visually-hidden" for="topic">Thema</label>
                 <input id="topic" type="text" name="topic" placeholder="z. B. Schule 2050" maxlength="60" required>

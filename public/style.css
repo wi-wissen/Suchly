@@ -29,6 +29,7 @@ h1, h2, h3 { font-weight: normal; }
 .small { font-size: 13px; }
 .page { min-height: 100vh; display: flex; flex-direction: column; }
 .page > main, .page > .content { flex: 1 0 auto; }
+.page > .site-footer { margin-top: auto; }
 
 /* ------------------------------------------------------------- wordmark */
 
@@ -165,7 +166,7 @@ label.check input { margin-top: 1px; flex: none; }
 
 /* ------------------------------------------------------------- landing page */
 
-.landing { max-width: 760px; margin: 0 auto; padding: 70px 24px 60px; text-align: center; }
+.landing { max-width: 860px; margin: 0 auto; padding: 70px 24px 60px; text-align: center; }
 .landing .tagline { font-size: 18px; color: #555; margin: 18px 0 30px; }
 .landing .searchbar { max-width: 560px; margin: 0 auto; }
 .landing .demo-hint { font-size: 13px; color: #777; margin: 10px 0 0; }
@@ -179,8 +180,8 @@ label.check input { margin-top: 1px; flex: none; }
 .step { border-top: 3px solid #4d90fe; padding-top: 12px; }
 .step:nth-child(2) { border-color: #e3463a; }
 .step:nth-child(3) { border-color: #2e9e52; }
-.step b { display: block; font-size: 15px; margin-bottom: 4px; }
-.step p { margin: 0; color: #555; line-height: 1.5; }
+.step b { display: block; font-size: 15px; margin-bottom: 4px; white-space: nowrap; }
+.step p { margin: 0; color: #555; line-height: 1.5; white-space: nowrap; }
 .step .num { font-size: 13px; color: #777; }
 .landing-forms {
     display: grid;
@@ -195,6 +196,8 @@ label.check input { margin-top: 1px; flex: none; }
 }
 .box h2 { margin: 0 0 6px; font-size: 18px; }
 .box p { margin: 0 0 12px; color: #555; line-height: 1.5; }
+.landing-forms .box { display: flex; flex-direction: column; }
+.landing-forms .inline-form { margin-top: auto; }
 .inline-form { display: flex; gap: 8px; }
 .inline-form input { flex: 1; min-width: 0; }
 .landing .fineprint { color: #777; font-size: 13px; margin-top: 28px; }
@@ -261,7 +264,7 @@ label.check input { margin-top: 1px; flex: none; }
 .results-layout {
     display: flex;
     flex-wrap: wrap;
-    gap: 56px;
+    gap: 40px;
     padding: 0 24px 60px var(--indent);
 }
 .results-main { flex: 1 1 520px; max-width: 652px; min-width: 0; }
@@ -339,7 +342,7 @@ a.cite {
 .empty { padding: 30px 0; font-size: 15px; line-height: 1.6; }
 
 /* side panel */
-.side { flex: 0 1 372px; min-width: 280px; padding-top: 52px; }
+.side { flex: 0 1 460px; min-width: 300px; padding-top: 52px; }
 .panel {
     position: sticky;
     top: 16px;
@@ -354,6 +357,7 @@ a.cite {
 .panel-close { background: none; border: 0; font-size: 22px; line-height: 1; cursor: pointer; color: #777; }
 .rows { display: flex; flex-direction: column; gap: 7px; }
 .row { display: flex; justify-content: space-between; gap: 12px; }
+@media (min-width: 761px) { .panel .row > span, .term-table td { white-space: nowrap; } }
 .row .minus, .minus { color: #c5221f; }
 .term-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
 .term-table th { font-size: 12px; color: #777; font-weight: normal; text-align: left; padding: 0 6px 4px 0; }
@@ -451,6 +455,7 @@ table.rank-table { border-collapse: collapse; width: 100%; font-size: 14px; }
 .rule-group { margin: 26px 0 4px; font-size: 15px; font-weight: bold; }
 .rule-group small { font-weight: normal; color: #777; font-size: 13px; }
 .release {
+    margin-bottom: 16px !important;
     background: #f1f6fe; border: 1px solid #d2e3fc; border-radius: 2px; padding: 14px 16px; margin-bottom: 8px;
 }
 .admin-cols { display: flex; gap: 32px; flex-wrap: wrap; }
@@ -638,6 +643,7 @@ textarea.body-input {
 @media (max-width: 760px) {
     .wordmark-big { font-size: 60px; }
     .steps, .landing-forms { grid-template-columns: 1fr; }
+    .step b, .step p { white-space: normal; }
     .results-header { padding: 14px 16px 0; gap: 12px; }
     .results-header .toplinks { margin-left: 0; }
     :root { --indent: 16px; }
