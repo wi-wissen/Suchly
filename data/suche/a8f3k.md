@@ -4,6 +4,10 @@ secret: demo123a
 title: Der feuerspuckende Drache
 slug: der-feuerspuckende-drache-a8f3k
 author: Ari Feuerwand
+site_name: Aris Drachenwelt
+color: #b3471d
+font: classic
+ai_used: no
 description: Ein spannender Artikel über die faszinierende Welt der feuerspuckenden Drachen
 image_url: /images/suche/a8f3k.webp
 outgoing_links:

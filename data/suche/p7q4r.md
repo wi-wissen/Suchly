@@ -4,6 +4,10 @@ secret: demo123d
 title: Mein Haustier-Drache
 slug: mein-haustier-drache-p7q4r
 author: Plum Mondschein
+site_name: Plums Drachenstall
+color: #186b33
+font: playful
+ai_used: no
 description: Eine fantasievolle Geschichte über das Leben mit einem zahmen Drachen
 image_url: /images/suche/p7q4r.webp
 outgoing_links:

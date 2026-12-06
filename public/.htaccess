@@ -1,53 +1,9 @@
+# All requests that are not real files go to the front controller (index.php).
 RewriteEngine On
 
-# API-Routen
+# Internal files must not be called directly.
+RewriteRule ^api-unsplash\.php$ - [F]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^api/unsplash$ api-unsplash.php [L,QSA]
-
-# Admin-Logout: /abc12/admin/logout
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/admin/logout$ index.php?session=$1&action=admin_logout [L,QSA]
-
-# Admin-Login: /abc12/admin/login
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/admin/login$ index.php?session=$1&action=admin_login [L,QSA]
-
-# Admin-Update: /abc12/admin/update
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/admin/update$ index.php?session=$1&action=update_scoring [L,QSA]
-
-# Admin: /abc12/admin
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/admin$ index.php?session=$1&action=admin [L,QSA]
-
-# Delete: /abc12/delete/xyz78
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/delete/([a-z0-9]{5})$ index.php?session=$1&article=$2&action=delete [L,QSA]
-
-# Artikel bearbeiten: /abc12/titel-xyz78/edit
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/([a-z0-9\-]+)-([a-z0-9]{5})/edit$ index.php?session=$1&article=$3&action=edit [L,QSA]
-
-# New: /abc12/new
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/new$ index.php?session=$1&action=create [L,QSA]
-
-# Session: /abc12
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^([a-z0-9]{5})/?$ index.php?session=$1&action=search [L,QSA]
-
-# Artikel: /abc12/titel-xyz78
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-
-# Artikel: /abc12/titel-xyz78 -> index.php?session=abc12&article=xyz78&action=article
-RewriteRule ^([a-z0-9]{5})/([a-z0-9\-]+)-([a-z0-9]{5})$ index.php?session=$1&article=$3&action=article [L,QSA]
+RewriteRule ^ index.php [L,QSA]

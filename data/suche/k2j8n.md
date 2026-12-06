@@ -4,6 +4,10 @@ secret: demo123c
 title: Warum ich keine Drachen mag
 slug: warum-ich-keine-drachen-mag-k2j8n
 author: Varuna Eisenherz
+site_name: Varunas Meinungsecke
+color: #0f6b73
+font: modern
+ai_used: no
 description: Eine persönliche Meinung zu Drachen - nicht jeder findet sie toll!
 image_url: /images/suche/k2j8n.webp
 outgoing_links:
