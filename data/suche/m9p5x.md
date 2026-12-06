@@ -4,6 +4,10 @@ secret: demo123b
 title: Drachen in der Mythologie
 slug: drachen-in-der-mythologie-m9p5x
 author: Qamar Wolkenstein
+site_name: Mythen-Blog
+color: #7a2fb8
+font: classic
+ai_used: no
 description: Eine Übersicht über Drachen in verschiedenen Kulturen und Mythologien
 image_url: /images/suche/m9p5x.webp
 outgoing_links:

@@ -3,7 +3,9 @@
 Stand: 06.12.2026
 Mockup: https://claude.ai/artifact/7Kdd2WPnaKHatennJxRY8Q
 
-> **Status:** Nichts davon ist im Code umgesetzt. Alles unten ist bisher nur im Mockup gezeichnet oder besprochen.
+> **Status:** Alle mit ✅ markierten Punkte sind im Branch `claude/gallant-keller-rnej8q` umgesetzt (siehe Pull Request #1).
+> Ausnahme: die echte KI ist eingebaut, aber nur mit einem eigenen Anbieter in `config.php` nutzbar und nicht gegen einen echten Anbieter getestet.
+> Für die offenen Fragen (❓) ist jeweils eine vorläufige Lösung eingebaut, siehe Abschnitt 7.
 
 Legende: ✅ entschieden · ❓ offen · ❌ verworfen
 
@@ -162,10 +164,10 @@ In einzelne Seiten mit Menü links aufgeteilt (nicht alles untereinander):
 - Schalter „Punkte zeigen“ für Kinder (stattdessen Freigabe durch die Lehrer:in)
 - Rein retro gestaltete Ergebnisliste (stattdessen die Mischung, siehe 2)
 
-## 7. Offene Fragen
+## 7. Offene Fragen (mit vorläufiger Lösung im Code)
 
-1. Begriffe „Klasse“ / „Klassen-Code“ / „Lehrer:in-Code“ bestätigen.
-2. Teilwörter oder nur ganze Wörter bei der Suche?
-3. Checkliste im Editor: fest oder von der Lehrer:in festgelegt?
-4. Datenschutz bei echter KI.
-5. Reihenfolge der Umsetzung.
+1. Begriffe „Klasse“ / „Klassen-Code“ / „Lehrer:in-Code“ bestätigen. → Vorläufig so auf der Oberfläche verwendet.
+2. Teilwörter oder nur ganze Wörter bei der Suche? → Vorläufig wie bisher Teilwörter („schule“ findet auch „Grundschule“).
+3. Checkliste im Editor: fest oder von der Lehrer:in festgelegt? → Vorläufig: feste Punkte (Überschrift und Unterüberschrift, Titelbild), dazu „mind. N Sätze“ und „mind. N Verweise“, die die Lehrer:in im Reiter „Klasse“ einstellt (Standard 8 und 3).
+4. Datenschutz bei echter KI. → Vorläufig: Namen werden vor dem Senden durch „Person A“, „Person B“ … ersetzt. Mit der Schule klären, welcher Anbieter erlaubt ist.
+5. Vorschau beim Darüberfahren über einen Verweis (3.3). → Nicht eingebaut.

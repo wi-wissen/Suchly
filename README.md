@@ -1,308 +1,114 @@
 # Suchly
 
-Ein minimalistisches Tool für den Informatikunterricht, mit dem Schüler:innen verstehen lernen, wie Suchmaschinen-Rankings funktionieren.
+Eine Übungs-Suchmaschine für den Informatikunterricht (Klasse 7/8). Die Klasse schreibt die Ergebnisse selbst: Jedes Kind baut eine kleine Website mit einem Artikel, die Kinder verweisen aufeinander, und alle sehen, wie Suchly daraus eine Rangliste macht – und warum.
 
-## Features
+Demo: Startseite öffnen und „Demo ausprobieren“ (Beispielartikel über Drachen).
 
-- **Session-basiert**: Jede Klasse kann ihre eigene Session erstellen
-- **Live-Ranking**: Artikel werden in Echtzeit nach konfigurierbaren Kriterien bewertet
-- **Einfache Bedienung**: Minimalistisches Interface, keine Registrierung nötig
-- **Admin-Kontrolle**: Lehrer:innen können Ranking-Regeln anpassen
-- **Datenschutzfreundlich**: Sessions werden nachts automatisch gelöscht
-- **Responsive Design**: Funktioniert auf Desktop und Mobilgeräten
+## Was Suchly kann
 
-## Technologie
+- **Klassen ohne Anmeldung:** Die Lehrer:in legt eine Klasse zu einem Thema an und bekommt einen **Klassen-Code** (für die Tafel) und einen **Lehrer:in-Code** (nur für sich). Alles wird nachts automatisch gelöscht.
+- **Suche wie bei einer echten Suchmaschine:** freie Suche, die Lehrer:in gibt eine Standardsuche vor. Jedes Wort zählt einzeln, Wörter in Anführungszeichen (`"schule der zukunft"`) werden als Ganzes gesucht. Reiter **Alle · Bilder · Rangliste**, Knopf **„Auf gut Glück!“**.
+- **Ranking mit einstellbaren Regeln:** Suchwort in Überschrift und Text, Keyword-Dichte, Bild, Textlänge, Verweise (ein- und ausgehend, gewichtet) und drei Spam-Filter. Die Lehrer:in schaltet Regeln Stunde für Stunde dazu.
+- **Punkte erst nach Freigabe:** Solange die Lehrer:in die Punkte nicht freigibt, sieht Suchly aus wie eine normale Suchmaschine. Danach sehen die Kinder bei jedem Treffer Platz und Punkte und rechts die Erklärung, wie die Punkte zustande kommen.
+- **Artikel als eigene Website:** Name, Farbe und Schrift wählt jedes Kind selbst. Der Editor ist ein einfacher Baukasten: Überschrift, Unterüberschrift, ein Titelbild (Unsplash), Text in Markdown (`**fett**`, `## Zwischenüberschrift`). Mit `@Name` verweist man auf Mitschüler:innen.
+- **Übersicht über den Ergebnissen:** Der **Satz-Sammler** nimmt aus den drei besten Treffern je den Satz mit den meisten Suchwörtern. Die Seite „Wie ist das entstanden?“ zeigt jeden Schritt. Optional erzeugt eine **echte KI** (jeder OpenAI-kompatible Anbieter) die Übersicht – nur auf Knopfdruck der Lehrer:in, mit Tageslimit.
+- **Werbung (optional):** Jedes Kind hat ein Werbebudget in Euro, bietet pro Klick auf Suchwörter und sieht Statistik. Anzeigen sind „Gesponsert“ und bringen keine Punkte.
 
-- **Backend**: PHP 7.4+ (vanilla, kein Framework)
-- **Frontend**: Alpine.js + Custom CSS
-- **Datenspeicherung**: Markdown-Dateien mit YAML Front Matter
-- **Optional**: FriendlyCaptcha, Unsplash API
+## Technik
+
+- PHP 8.1 oder neuer, ohne Framework und ohne Datenbank
+- Alpine.js (per CDN) für die kleinen interaktiven Teile
+- Daten als Dateien: `data/<klassen-code>/session.json`, ein Markdown-Datei pro Artikel, `ads.json`
+- Kein Build-Schritt: Dateien hochladen, fertig
 
 ## Installation
 
-### 1. Voraussetzungen
+1. Alle Dateien auf den Webserver kopieren. **Webroot ist der Ordner `public/`.**
+2. Konfiguration anlegen und ausfüllen (alles ist optional):
+   ```bash
+   cp config.example.php config.php
+   ```
+   | Einstellung | Wofür |
+   |---|---|
+   | `UNSPLASH_ACCESS_KEY` | Bildersuche im Editor. Ohne Schlüssel gibt es keine Titelbilder. |
+   | `BASE_URL` | Nur nötig, wenn Suchly in einem Unterordner liegt, z. B. `/suchly`. |
+   | `SITE_HOST` | Angezeigter Name in den Adressen, z. B. `suchly.wi7.net`. |
+   | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_DAILY_LIMIT` | Optionale echte KI für die Übersicht (OpenAI-kompatible Schnittstelle). |
+3. Der Ordner `data/` muss für den Webserver beschreibbar sein:
+   ```bash
+   chown -R www-data:www-data data/
+   ```
+4. Apache braucht `mod_rewrite` und `AllowOverride All`. Die `public/.htaccess` schickt alle Anfragen an `index.php`.
+5. Nächtliches Aufräumen per Cronjob (löscht Klassen, die älter als 24 Stunden sind; die Demo bleibt):
+   ```
+   0 2 * * * cd /pfad/zu/suchly && php cleanup.php
+   ```
 
-- PHP 7.4 oder höher
-- Apache Webserver mit mod_rewrite
-- Schreibrechte für das `data/` Verzeichnis
-
-### 2. Dateien kopieren
-
-Kopiere alle Dateien in dein Webserver-Verzeichnis, z.B.:
-```
-/var/www/html/search/
-```
-
-### 3. Konfiguration erstellen
-
-Kopiere die Beispiel-Konfiguration:
-```bash
-cp config.example.php config.php
-```
-
-Bearbeite `config.php` und trage deine API-Keys ein (optional):
-```php
-define('FRIENDLYCAPTCHA_SITEKEY', 'dein-sitekey');
-define('FRIENDLYCAPTCHA_SECRET', 'dein-secret');
-define('UNSPLASH_ACCESS_KEY', 'dein-access-key');
-define('BASE_URL', 'https://deine-domain.de/search');
-```
-
-### 4. Berechtigungen setzen
-
-Das `data/` Verzeichnis muss beschreibbar sein:
-```bash
-chmod -R 755 data/
-chown -R www-data:www-data data/
-```
-
-### 5. Lokaler Test-Server
-
-#### Option A: PHP Built-in Server (Entwicklung)
-
-Für lokales Testen verwende den PHP Built-in Server **mit Router**:
+### Lokal ausprobieren
 
 ```bash
-# Windows (PowerShell)
-cd J:\PHP\suchly.wi7.net
-php -S localhost:8000 -t public public/router.php
-
-# Linux/Mac
-cd /pfad/zum/projekt
 php -S localhost:8000 -t public public/router.php
 ```
 
-**Wichtig:** Der `router.php` ist notwendig, weil der Built-in Server `.htaccess` nicht unterstützt!
+Dann http://localhost:8000 öffnen. Der `router.php` ersetzt beim eingebauten PHP-Server die `.htaccess`.
 
-Öffne in deinem Browser:
-```
-http://localhost:8000
-```
+## Adressen
 
-#### Option B: Apache (Production)
+| Adresse | Seite |
+|---|---|
+| `/` | Startseite mit Demo, Klasse beitreten, Klasse anlegen |
+| `/<code>` | Startseite der Klasse |
+| `/<code>/search?q=…` | Ergebnisse (`/images`, `/ranking` für die anderen Reiter) |
+| `/<code>/lucky?q=…` | „Auf gut Glück!“ |
+| `/<code>/overview?q=…` | „Wie ist das entstanden?“ |
+| `/<code>/<titel>-<id>` | Artikel als Website des Kindes (`/edit` zum Bearbeiten) |
+| `/<code>/new` | Neuen Artikel schreiben |
+| `/<code>/ads` | Eigene Anzeige |
+| `/<code>/admin` | Lehrer:in-Bereich |
 
-Für Production mit Apache:
-- Die `.htaccess` übernimmt das URL-Rewriting automatisch
-- Der `router.php` wird nicht benötigt
-- Stelle sicher, dass `mod_rewrite` aktiviert ist
+Die Demo-Klasse hat den Code `suche`. Ihr Lehrer:in-Code steht auf der Anmeldeseite; in der Demo kann man alles ansehen, aber nichts ändern.
 
-```bash
-# Apache mod_rewrite aktivieren (falls nicht aktiv)
-sudo a2enmod rewrite
-sudo systemctl restart apache2
-```
+## Ranking-Regeln
 
-### 6. Demo-Session testen
+Regeln für Suchwörter werden **für jedes Suchwort einzeln** berechnet und addiert.
 
-Nach dem Start solltest du die Landing Page sehen. Klicke auf "Demo-Session öffnen" um die Beispiel-Artikel zu sehen.
+| Regel | Standard | Was zählt |
+|---|---|---|
+| Suchwort in Überschrift | an, 10 | je Suchwort im Titel |
+| Suchwort im Text | an, 2 | je Vorkommen; optional höchstens N-mal je Wort |
+| Keyword-Dichte | aus, Faktor 50 | Anteil der Suchwörter am Text × Faktor |
+| Bild vorhanden | an, 5 | einmal, wenn ein Titelbild da ist |
+| Optimale Textlänge | aus, 10 Pkt., Ziel 500 Wörter | volle Punkte am Ziel, 0,1 weniger je Wort Abweichung |
+| Ausgehende Verweise | aus, 3 | je Verweis auf einen anderen Artikel |
+| Eingehende Verweise | aus, 5 | je Verweis von einem anderen Artikel |
+| Gewichtete Verweise | aus, 10 % | Anteil der Punkte der verweisenden Artikel |
+| Suchwort-Spam-Strafe | aus, 50 | Abzug je Wiederholung („Drache Drache Drache“) |
+| Zu viele Suchwörter | aus, ab 5 %, 50 | Abzug, wenn ein Suchwort zu viel vom Text ausmacht |
+| Wiederholte Sätze | aus, 25 | Abzug je Wiederholung desselben Satzes |
 
-**URLs sollten so aussehen:**
-- Landing Page: `http://localhost:8000/`
-- Demo-Session: `http://localhost:8000/suche`
-- Artikel: `http://localhost:8000/suche/drachen-sind-cool-a8f3k`
-- Bearbeiten: `http://localhost:8000/suche/drachen-sind-cool-a8f3k/edit`
-
-## Verwendung
-
-### Als Lehrer:in
-
-1. Erstelle eine neue Session mit einem Suchbegriff (z.B. "Vulkane")
-2. Notiere dir den **Session-Link** und das **Admin-Token**
-3. Teile den Session-Link mit deinen Schüler:innen
-4. Logge dich mit dem Admin-Token ein
-5. Passe die Ranking-Regeln an (optional)
-6. Beobachte, wie sich die Rankings ändern
-
-### Als Schüler:in
-
-1. Öffne den Session-Link, den du von deiner Lehrkraft erhalten hast
-2. Klicke auf "Neuen Artikel schreiben"
-3. Schreibe **einen** Artikel zum vorgegebenen Suchbegriff (du kannst ihn später bearbeiten)
-4. Füge optional Verweise zu anderen Artikeln hinzu
-5. Beobachte dein Ranking in der Suchergebnis-Liste
-6. Klicke auf "Punkte anzeigen" um zu sehen, wie dein Score berechnet wurde
-
-**Hinweis:** Pro Session kannst du nur einen Artikel anlegen, diesen aber beliebig oft überarbeiten.
-
-## Ranking-Kriterien
-
-Standardmäßig werden folgende Kriterien bewertet:
-
-| Kriterium | Punkte | Beschreibung |
-|-----------|--------|--------------|
-| Suchwort in Überschrift | 100 | Einmalig, wenn Suchbegriff im Titel vorkommt |
-| Suchwort im Text | 5 pro Vorkommen | Je öfter der Suchbegriff vorkommt |
-| Bild vorhanden | 30 | Einmalig, wenn ein Bild eingebunden ist |
-| Ausgehende Verweise | 20 pro Link | Links zu anderen Artikeln |
-| Eingehende Verweise | 40 pro Link | Links von anderen Artikeln |
-| Suchwort-Spam-Strafe | -50 pro Vorkommnis | Bestraft wiederholtes Aneinanderreihen (z.B. "Drache Drache Drache") |
-
-**Optionale Kriterien (standardmäßig deaktiviert):**
-- **Keyword-Dichte**: Suchwort-Häufigkeit im Verhältnis zur Gesamtwortanzahl
-- **Optimale Textlänge**: Belohnt Texte nahe der Ziel-Wortanzahl (Standard: 500 Wörter)
-
-Alle Kriterien können von Admin deaktiviert oder angepasst werden.
-
-## Cronjob für Cleanup
-
-Um alte Sessions automatisch zu löschen, richte einen nächtlichen Cronjob ein:
-
-```bash
-crontab -e
-```
-
-Füge hinzu (z.B. jeden Tag um 2 Uhr nachts):
-```
-0 2 * * * cd /pfad/zum/projekt && php cleanup.php
-```
-
-## API-Endpoints
-
-### Unsplash-Suche
+## Dateien
 
 ```
-GET /search/public/api-unsplash.php?q=dragon
+public/            Webroot: index.php (alle Seiten), style.css, Favicons, .htaccess, router.php
+src/               Logik: functions.php, session.php (Klassen), article.php, scoring.php (Suche & Ranking),
+                   ads.php (Werbung), overview.php (Satz-Sammler & KI), view.php (Helfer für die Seiten)
+views/             Seiten (deutsch beschriftet), views/partials/ für gemeinsame Teile
+data/suche/        Demo-Klasse
+cleanup.php        Nächtliches Aufräumen
+docs/              Anforderungen
 ```
 
-Gibt Bildergebnisse von Unsplash zurück (benötigt API-Key).
+Code, Kommentare und Adressen sind englisch, die Oberfläche ist deutsch.
 
-## Sicherheit
+## Ideen für den Unterricht
 
-- Sessions werden nachts automatisch gelöscht (via Cronjob)
-- Artikel können nur vom Ersteller bearbeitet werden (Session-basiert)
-- Admin-Zugriff nur mit Token
-- FriendlyCaptcha verhindert Spam (optional)
-- Keine Datenbank, keine SQL-Injection möglich
-
-## Dateistruktur
-
-```
-/
-├── public/              # Webroot
-│   ├── index.php        # Router
-│   ├── .htaccess        # URL Rewriting
-│   ├── style.css        # CSS
-│   └── api-unsplash.php # Unsplash API
-├── src/                 # PHP Backend
-│   ├── functions.php    # Helper-Funktionen
-│   ├── session.php      # Session-Management
-│   ├── article.php      # Artikel CRUD
-│   └── scoring.php      # Ranking-Berechnung
-├── views/               # HTML Templates
-│   ├── home.php
-│   ├── search.php
-│   ├── article-view.php
-│   ├── article-form.php
-│   ├── article-links.php
-│   ├── admin-settings.php
-│   └── footer.php
-├── data/                # Datenspeicherung
-│   └── suche/           # Demo-Session (5 Zeichen!)
-├── config.php           # Konfiguration
-├── cleanup.php          # Cronjob-Script
-└── README.md
-```
-
-## Tipps für den Unterricht
-
-### Lernziele
-
-- Verstehen, wie Suchmaschinen Rankings berechnen
-- Erkennen, dass Rankings nicht objektiv sind
-- SEO-Grundlagen spielerisch lernen
-- Kritisches Denken über Algorithmen fördern
-
-### Unterrichtsideen
-
-1. **Experiment**: Deaktiviere verschiedene Ranking-Regeln und beobachte die Veränderungen
-2. **Diskussion**: Welches Kriterium ist am wichtigsten? Warum?
-3. **Vergleich**: Wie unterscheiden sich die Algorithmen von Google, Bing, etc.?
-4. **Ethik**: Ist es fair, dass manche Artikel höher ranken als andere?
-
-### Variationen
-
-- **Keyword-Stuffing**: Was passiert, wenn Schüler:innen den Suchbegriff 100x verwenden?
-- **Link-Netzwerke**: Gruppen können sich gegenseitig verlinken
-- **Qualität vs. Quantität**: Diskutiere, warum gute Inhalte wichtig sind
-
-## Troubleshooting
-
-### "404 - Seite nicht gefunden" beim PHP Built-in Server
-
-**Problem:** URLs wie `/suche` oder `/abc12` führen zu 404-Fehlern.
-
-**Lösung:** Stelle sicher, dass du den Server **mit Router** startest:
-
-```bash
-# ✅ Richtig:
-php -S localhost:8000 -t public public/router.php
-
-# ❌ Falsch:
-php -S localhost:8000 -t public
-```
-
-Der `router.php` ist notwendig, weil der Built-in Server keine `.htaccess` unterstützt!
-
-### "Session nicht gefunden"
-
-**Problem:** Beim Öffnen einer Session-URL erscheint die Fehlermeldung.
-
-**Lösung:**
-- Prüfe, ob das `data/` Verzeichnis Schreibrechte hat
-- Stelle sicher, dass die Session-ID korrekt ist (5 Zeichen, nur a-z und 0-9)
-- Überprüfe, ob die `session.json` im entsprechenden Ordner existiert
-
-### URL Rewriting funktioniert nicht (Apache)
-
-**Problem:** URLs mit `.htaccess` funktionieren nicht.
-
-**Lösung:**
-- Prüfe, ob `mod_rewrite` aktiviert ist:
-  ```bash
-  sudo a2enmod rewrite
-  sudo systemctl restart apache2
-  ```
-- Stelle sicher, dass `AllowOverride All` in der Apache-Konfiguration gesetzt ist
-- Bei Unterverzeichnissen: Passe ggf. den Pfad in der `.htaccess` an
-
-### CSS/Bilder werden nicht geladen
-
-**Problem:** Styling fehlt, Bilder werden nicht angezeigt.
-
-**Lösung:**
-- Beim Built-in Server: Stelle sicher, dass `-t public` gesetzt ist
-- Die `router.php` leitet statische Dateien korrekt weiter
-- Prüfe die Browser-Konsole auf 404-Fehler
-
-### Unsplash-Bilder werden nicht geladen
-
-**Problem:** Bilder-Suche funktioniert nicht.
-
-**Lösung:**
-- Prüfe ob `UNSPLASH_ACCESS_KEY` in `config.php` gesetzt ist
-- Stelle sicher, dass cURL installiert ist (`php -m | grep curl`)
-
-### Artikel können nicht bearbeitet werden
-- Prüfe, ob PHP-Sessions funktionieren
-- Stelle sicher, dass Cookies aktiviert sind
+- Erst ohne Punkte suchen lassen: Wer steht oben? Warum wohl?
+- Punkte freigeben und Regeln nacheinander dazuschalten: Was ändert sich?
+- Spam ausprobieren lassen – und dann die Spam-Filter einschalten.
+- Verweise: Wer bekommt viele, wer keine? Ist das fair?
+- Übersicht: Wer oben steht, bestimmt, was in der Übersicht steht.
+- Werbung: Kann man sich nach oben kaufen? Woran erkennt man Anzeigen?
 
 ## Lizenz
 
-Dieses Projekt ist für den Einsatz in Schulen und Bildungseinrichtungen gedacht. 
-Frei verwendbar unter MIT-Lizenz.
-
-## Credits
-
-- Icons: Emoji
-- Fonts: Bunny.net
-- Framework: Alpine.js
-- Captcha: FriendlyCaptcha (optional)
-- Bilder: Unsplash (optional)
-
-## Support
-
-Bei Fragen oder Problemen erstelle ein Issue im Repository oder kontaktiere den Entwickler.
-
----
-
-**Viel Erfolg beim Einsatz im Unterricht! 🎓**
+MIT. Schriften über Bunny Fonts, Bilder von Unsplash.

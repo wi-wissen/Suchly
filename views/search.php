@@ -1,177 +1,167 @@
 <?php
-$rankedArticles = rankArticles($sessionId);
-$isDemo = isReadOnlySession($sessionId);
-$userArticle = getUserArticle($sessionId); // Artikel des Users laden
+/**
+ * Results page ("Alle"): ads, overview, results, and – if released – the points panel on the right.
+ * Variables: $ranked, $ads, $sentences, $aiSummary + common class variables
+ */
+$title = $query . ' – Suchly';
+$alpine = true;
+$activeTab = 'search';
+
+$isDefaultQuery = $terms === parseQuery($session['default_query']);
+$ranks = [];
+foreach ($ranked as $entry) {
+    $ranks[$entry['article']['id']] = $entry['rank'];
+}
+
+// Source links for the overview: [1] [2] [3]
+$sourceUrls = [];
+foreach (array_slice($ranked, 0, OVERVIEW_SOURCES) as $i => $entry) {
+    $sourceUrls[$i + 1] = resultUrl($sessionId, $entry['article'], $query);
+}
+if ($aiSummary) {
+    $sourceUrls = [];
+    foreach ($aiSummary['article_ids'] as $i => $id) {
+        if (isset($articles[$id])) {
+            $sourceUrls[$i + 1] = resultUrl($sessionId, $articles[$id], $query);
+        }
+    }
+}
+
+require VIEWS . '/partials/head.php';
 ?>
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Suche: <?= e($session['search_term']) ?> - Suchly</title>
-    <link rel="stylesheet" href="/style.css">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<div class="page" x-data="{ sel: null }">
+<?php require VIEWS . '/partials/results-header.php'; ?>
+<?= resultTabs($sessionId, $query, 'search', $canSeeScores) ?>
 
-    <!-- Favicon from https://favicon.io/emoji-favicons/magnifying-glass-tilted-left -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-</head>
-<body>
-
-<div class="container" x-data="{ showAdminLogin: false, showBreakdown: {} }">
-    
-    <div class="search-box" style="margin-bottom: 1rem;">
-        <span class="search-icon">🔍</span>
-        <input type="text" value="<?= e($session['search_term']) ?>" readonly>
-    </div>
-
-    <?php if (!$isDemo): ?>
-    <div class="header-actions" style="display: flex; gap: 0.5rem; margin-bottom: 2rem; flex-wrap: wrap;">
-        <?php if ($userArticle === null): ?>
-            <a href="<?= url($sessionId, 'new') ?>" class="btn btn-primary">Neuen Artikel schreiben</a>
+<div class="results-layout">
+<main class="results-main">
+    <p class="result-stats">
+        Ungefähr <?= count($ranked) ?> <?= count($ranked) === 1 ? 'Ergebnis' : 'Ergebnisse' ?>
+        <?php if ($isDefaultQuery): ?>
+            · Standardsuche eurer Klasse
         <?php else: ?>
-            <a href="<?= articleUrl($sessionId, $userArticle, 'edit') ?>" class="btn btn-primary">Meinen Artikel bearbeiten</a>
+            · <a href="<?= e(url($sessionId, 'search')) ?>">zurück zur Standardsuche</a>
         <?php endif; ?>
-        
-        <?php if (isAdmin($sessionId)): ?>
-            <a href="<?= url($sessionId, 'admin') ?>" class="btn btn-secondary">Einstellungen</a>
-            <form method="POST" action="<?= url($sessionId, 'admin/logout') ?>" style="display: inline;">
-                <button type="submit" class="btn btn-secondary">Abmelden</button>
-            </form>
+    </p>
+
+    <?php require VIEWS . '/partials/alerts.php'; ?>
+
+    <?php if (!empty($ads)): ?>
+    <section class="sponsored" aria-label="Gesponsert">
+        <b>Gesponsert</b>
+        <?php foreach ($ads as $adIndex => $ad): $adArticle = $articles[$ad['article_id']]; $key = 'ad-' . $adArticle['id']; ?>
+        <div class="result" :class="sel === '<?= $key ?>' && 'selected'">
+            <div class="result-site">
+                <?= siteIcon($adArticle) ?>
+                <span class="site-name"><span><?= e(decodeStored($adArticle['site_name'])) ?></span><small><?= e(displayAddress($sessionId, $adArticle)) ?></small></span>
+                <?php if ($canSeeScores): ?>
+                    <button class="chip" type="button" @click="sel = sel === '<?= $key ?>' ? null : '<?= $key ?>'" :aria-expanded="sel === '<?= $key ?>'">Anzeige · <?= formatEuro($ad['bid']) ?> pro Klick ▾</button>
+                <?php endif; ?>
+            </div>
+            <h3><a href="<?= e(url($sessionId, 'ad/' . $adArticle['id'], ['q' => $query])) ?>"><?= e(decodeStored($adArticle['title'])) ?></a></h3>
+            <p class="snippet"><?= e(decodeStored($adArticle['description'])) ?: snippet($adArticle, $terms) ?></p>
+            <?php if ($canSeeScores): ?>
+            <div class="inline-details" x-show="sel === '<?= $key ?>'" x-cloak>
+                <div class="panel"><?php $closable = false; $organicRank = $ranks[$adArticle['id']] ?? null; $matchedTerms = array_values(array_intersect($ad['terms'], $terms)); require VIEWS . '/partials/ad-panel.php'; ?></div>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php endforeach; ?>
+    </section>
+    <?php endif; ?>
+
+    <?php if (!empty($ranked) && ($aiSummary || !empty($sentences))): ?>
+    <section class="overview" aria-label="Übersicht">
+        <div class="overview-head">
+            <?= sparkleIcon() ?>
+            <?= $aiSummary ? 'KI-Übersicht' : 'Übersicht' ?>
+            <a href="<?= e(url($sessionId, 'overview', ['q' => $query])) ?>">Wie ist das entstanden?</a>
+        </div>
+        <?php if ($aiSummary): ?>
+            <p><?= renderCitations($aiSummary['text'], $sourceUrls) ?></p>
         <?php else: ?>
-            <button @click="showAdminLogin = true" class="btn btn-secondary">Admin-Login</button>
+            <p><?php foreach ($sentences as $s): ?><?= boldTerms(e($s['text']), $terms) ?> <a class="cite" href="<?= e($sourceUrls[$s['number']]) ?>"><?= $s['number'] ?></a> <?php endforeach; ?></p>
+        <?php endif; ?>
+    </section>
+    <?php endif; ?>
+
+    <?php if (empty($ranked)): ?>
+        <div class="empty">
+            <p>Zu <b><?= e($query) ?></b> wurde kein Artikel gefunden.</p>
+            <p class="muted">Tipps: Achte auf die Rechtschreibung. Probier ein anderes oder kürzeres Suchwort.
+            <?php if (empty($articles)): ?><br>In dieser Klasse gibt es noch keine Artikel.<?php endif; ?></p>
+        </div>
+    <?php endif; ?>
+
+    <?php foreach ($ranked as $entry):
+        $article = $entry['article'];
+        $key = 'r-' . $article['id'];
+        $isSpam = $entry['breakdown']['penalty'] < 0;
+    ?>
+    <div class="result" :class="sel === '<?= $key ?>' && 'selected'">
+        <div class="result-site">
+            <?= siteIcon($article) ?>
+            <span class="site-name"><span><?= e(decodeStored($article['site_name'])) ?></span><small><?= e(displayAddress($sessionId, $article)) ?></small></span>
+            <?php if ($isSpam): ?><span class="badge badge-spam">Spam-Verdacht</span><?php endif; ?>
+            <?php if ($article['ai_used'] === 'yes'): ?><span class="badge badge-ai">Mit KI erstellt</span><?php endif; ?>
+            <?php if ($canSeeScores): ?>
+                <button class="chip" type="button" @click="sel = sel === '<?= $key ?>' ? null : '<?= $key ?>'" :aria-expanded="sel === '<?= $key ?>'">Platz <?= $entry['rank'] ?> · <?= formatPoints($entry['score']) ?> Punkte ▾</button>
+            <?php endif; ?>
+        </div>
+        <h3><a href="<?= e(resultUrl($sessionId, $article, $query)) ?>"><?= e(decodeStored($article['title'])) ?></a></h3>
+        <p class="snippet"><span class="author"><?= e(shortAuthor($article['author'])) ?> – </span><?= snippet($article, $terms) ?></p>
+        <?php if (!empty($entry['breakdown']['missing']) && count($terms) > 1): ?>
+            <p class="missing">Fehlt: <?php foreach ($entry['breakdown']['missing'] as $i => $m): ?><?= $i ? ', ' : '' ?><s><?= e($m) ?></s><?php endforeach; ?></p>
+        <?php endif; ?>
+        <?php if ($canSeeScores): ?>
+        <div class="inline-details" x-show="sel === '<?= $key ?>'" x-cloak>
+            <div class="panel"><?php $closable = false; require VIEWS . '/partials/score-panel.php'; ?></div>
+        </div>
         <?php endif; ?>
     </div>
-    <?php endif; ?>
+    <?php endforeach; ?>
 
-    <?php if (isset($_SESSION['error'])): ?>
-        <div class="alert alert-error">
-            <?= e($_SESSION['error']) ?>
-        </div>
-        <?php unset($_SESSION['error']); ?>
-    <?php endif; ?>
-
-    <?php if (isset($_SESSION['success'])): ?>
-        <div class="alert alert-success">
-            <?= e($_SESSION['success']) ?>
-        </div>
-        <?php unset($_SESSION['success']); ?>
-    <?php endif; ?>
-
-    <?php if ($isDemo): ?>
-    <div class="alert alert-info">
-        Dies ist eine Demo-Session. <a href="/" style="text-decoration: underline; font-weight: 500;">Erstelle deine eigene Session</a>, um Artikel zu schreiben.
+    <?php if (!empty($ranked)): ?>
+    <div class="results-end">
+        <?= wordmark() ?>
+        <span>Das waren alle Artikel zu dieser Suche.</span>
     </div>
     <?php endif; ?>
+</main>
 
-    <?php if (empty($rankedArticles)): ?>
-        <div class="empty-state">
-            <h2>Noch keine Artikel vorhanden</h2>
-            <p>Sei der/die Erste und schreibe einen Artikel zum Thema "<?= e($session['search_term']) ?>"!</p>
+<?php if ($canSeeScores && !empty($ranked)): ?>
+<aside class="side" aria-label="Erklärung zum Ranking">
+    <div class="panel">
+        <div x-show="sel === null">
+            <h2>So rankt Suchly</h2>
+            <p class="muted" style="margin:0 0 14px">
+                <?= $session['show_scores'] ? 'Regeln in eurer Klasse · freigegeben von eurer Lehrer:in' : 'Nur du als Lehrer:in siehst die Punkte. Freigeben im Lehrer:in-Bereich.' ?>
+            </p>
+            <div class="rows">
+                <?php foreach ($session['scoring_rules'] as $key => $rule): if (!$rule['enabled']) continue; [$label, $value] = ruleSummary($key, $rule); ?>
+                    <span class="row"><span><?= e($label) ?></span><b class="<?= str_starts_with($value, '−') ? 'minus' : '' ?>"><?= e($value) ?></b></span>
+                <?php endforeach; ?>
+            </div>
+            <p style="margin:16px 0 0;padding-top:14px;border-top:1px solid #ebebeb" class="muted">Klick bei einem Ergebnis auf seine <b style="color:#222">Punkte</b>, dann siehst du hier, wie sie zustande kommen.</p>
+            <a href="<?= e(url($sessionId, 'ranking', ['q' => $query])) ?>" style="display:block;margin-top:12px">Alle Artikel in der Rangliste vergleichen →</a>
         </div>
-    <?php else: ?>
-        <div class="results-list">
-            <?php foreach ($rankedArticles as $index => $result): ?>
-                <?php 
-                $article = $result['article']; 
-                $position = $index + 1;
-                // Admin darf alles bearbeiten, normale User nur eigene Artikel
-                $canEdit = (isAdmin($sessionId) || isset($_SESSION['article_secrets'][$article['id']])) && !$isDemo;
-                ?>
-                <div class="result-card">
-                    <div class="result-header">
-                        <span class="position"><?= $position ?>.</span>
-                        <h3>
-                            <a href="<?= articleUrl($sessionId, $article) ?>">
-                                <?= e($article['title']) ?>
-                            </a>
-                        </h3>
-                        <span class="score <?= $result['score'] < 0 ? 'negative' : '' ?>">
-                            <?= $result['score'] ?> Pkt.
-                        </span>
-                    </div>
-                    
-                    <div class="result-meta">
-                        von <?= e($article['author']) ?>
-                    </div>
-                    
-                    <p class="result-description">
-                        <?= e($article['description'] ?? substr($article['body'], 0, 150) . '...') ?>
-                    </p>
-                    
-                    <div class="result-actions">
-                        <a href="<?= articleUrl($sessionId, $article) ?>" class="btn btn-sm btn-primary">Artikel lesen</a>
-                        
-                        <?php if ($canEdit): ?>
-                            <a href="<?= articleUrl($sessionId, $article, 'edit') ?>" class="btn btn-sm btn-secondary">Bearbeiten</a>
-                        <?php endif; ?>
-                        
-                        <button @click="showBreakdown['<?= $article['id'] ?>'] = !showBreakdown['<?= $article['id'] ?>']" 
-                                class="btn btn-sm btn-secondary">
-                            <span x-show="!showBreakdown['<?= $article['id'] ?>']">Punkte anzeigen</span>
-                            <span x-show="showBreakdown['<?= $article['id'] ?>']">Punkte ausblenden</span>
-                        </button>
-                        
-                        <?php if (isAdmin($sessionId)): ?>
-                            <form method="POST" action="<?= url($sessionId, 'delete/' . $article['id']) ?>" 
-                                  onsubmit="return confirm('Artikel wirklich löschen?')" style="display: inline;">
-                                <button type="submit" class="btn btn-sm btn-danger">Löschen</button>
-                            </form>
-                        <?php endif; ?>
-                    </div>
-                    
-                    <div x-show="showBreakdown['<?= $article['id'] ?>']" class="breakdown-panel" style="display: none;">
-                        <h4>Punkteverteilung:</h4>
-                        <?php foreach ($result['breakdown'] as $key => $data): ?>
-                            <div class="breakdown-item">
-                                <span class="breakdown-check"><?= isset($data['active']) ? ($data['active'] ? '✓' : '✗') : '•' ?></span>
-                                <span class="breakdown-label"><?= e($data['label']) ?>:</span>
-                                <span class="breakdown-points <?= $data['points'] < 0 ? 'negative' : '' ?>">
-                                    <?php if (isset($data['count'])): ?>
-                                        <?= $data['count'] ?> × <?= $data['points_per'] ?> = <?= $data['points'] ?> Pkt.
-                                    <?php elseif (isset($data['density'])): ?>
-                                        <?= $data['density'] ?>% Dichte = <?= $data['points'] ?> Pkt.
-                                    <?php elseif (isset($data['current']) && isset($data['target'])): ?>
-                                        <?= $data['current'] ?> / <?= $data['target'] ?> Wörter (Δ <?= $data['deviation'] ?>) = <?= $data['points'] ?> Pkt.
-                                    <?php else: ?>
-                                        <?= $data['points'] ?> Pkt.
-                                    <?php endif; ?>
-                                </span>
-                            </div>
-                        <?php endforeach; ?>
-                        <div class="breakdown-total">
-                            Gesamt: <strong><?= $result['score'] ?> Pkt.</strong>
-                        </div>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
 
-    <!-- Admin-Login Modal -->
-    <div x-show="showAdminLogin" 
-         @click.away="showAdminLogin = false"
-         class="modal" 
-         style="display: none;">
-        <div class="modal-content" @click.stop>
-            <h3>Admin-Login</h3>
-            <form method="POST" action="<?= url($sessionId, 'admin/login') ?>">
-                <div class="form-group">
-                    <label for="admin_token">Admin-Token:</label>
-                    <input type="text" name="admin_token" id="admin_token" required autofocus>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary">Anmelden</button>
-                    <button type="button" @click="showAdminLogin = false" class="btn btn-secondary">Abbrechen</button>
-                </div>
-            </form>
+        <?php foreach ($ads as $adIndex => $ad): $adArticle = $articles[$ad['article_id']]; ?>
+        <div x-show="sel === 'ad-<?= $adArticle['id'] ?>'" x-cloak>
+            <?php $closable = true; $organicRank = $ranks[$adArticle['id']] ?? null; $matchedTerms = array_values(array_intersect($ad['terms'], $terms)); require VIEWS . '/partials/ad-panel.php'; ?>
         </div>
+        <?php endforeach; ?>
+
+        <?php foreach ($ranked as $entry): ?>
+        <div x-show="sel === 'r-<?= $entry['article']['id'] ?>'" x-cloak>
+            <?php $closable = true; require VIEWS . '/partials/score-panel.php'; ?>
+        </div>
+        <?php endforeach; ?>
     </div>
-
+</aside>
+<?php endif; ?>
 </div>
-
-<?php include 'footer.php'; ?>
+<?php require VIEWS . '/partials/footer.php'; ?>
+</div>
+</body>
+</html>

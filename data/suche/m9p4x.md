@@ -4,6 +4,10 @@ secret: demo123c
 title: Studie belegt Zunahme von Luftstaus durch Drachenflieger um 340%
 slug: verkehrschaos-drachenflieger-luftstaus-studie-m9p4x
 author: Dr. Veronica Hoftanz
+site_name: Hoftanz-Institut
+color: #1b56c4
+font: tech
+ai_used: no
 description: Neue Forschungsergebnisse zeigen alarmierende Entwicklung im innerstädtischen Drachenflugverkehr.
 image_url: 
 outgoing_links:

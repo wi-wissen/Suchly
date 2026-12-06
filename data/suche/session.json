@@ -1,28 +1,41 @@
 {
-  "id": "default",
-  "created_at": "2025-01-01T10:00:00Z",
-  "admin_token": "demo9admin",
-  "search_term": "Drache",
-  "scoring_rules": {
-    "title_match": {
-      "points": 100,
-      "enabled": true
+    "id": "suche",
+    "created_at": "2025-01-01T10:00:00Z",
+    "admin_token": "demo9admin",
+    "search_term": "Drache",
+    "scoring_rules": {
+        "title_match": {
+            "points": 100,
+            "enabled": true
+        },
+        "keyword_in_text": {
+            "points": 5,
+            "enabled": true
+        },
+        "has_image": {
+            "points": 30,
+            "enabled": true
+        },
+        "outgoing_links": {
+            "points": 20,
+            "enabled": true
+        },
+        "incoming_links": {
+            "points": 40,
+            "enabled": true
+        }
     },
-    "keyword_in_text": {
-      "points": 5,
-      "enabled": true
+    "topic": "Drachen",
+    "default_query": "drache",
+    "show_scores": true,
+    "ads": {
+        "enabled": true,
+        "budget": 2000,
+        "max_per_search": 2,
+        "price_preset": "hobby"
     },
-    "has_image": {
-      "points": 30,
-      "enabled": true
-    },
-    "outgoing_links": {
-      "points": 20,
-      "enabled": true
-    },
-    "incoming_links": {
-      "points": 40,
-      "enabled": true
+    "checklist": {
+        "min_sentences": 8,
+        "min_links": 3
     }
-  }
 }

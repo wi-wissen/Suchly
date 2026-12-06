@@ -1,11 +1,23 @@
 <?php
 
-// FriendlyCaptcha
+// Copy this file to config.php and fill in your values.
+
+// FriendlyCaptcha (not used yet)
 define('FRIENDLYCAPTCHA_SITEKEY', 'YOUR_SITEKEY');
 define('FRIENDLYCAPTCHA_SECRET', 'YOUR_SECRET');
 
-// Unsplash API
+// Unsplash API for the title images (without a key the image search is hidden)
 define('UNSPLASH_ACCESS_KEY', 'YOUR_ACCESS_KEY');
 
-// App (leer lassen für relative URLs, oder z.B. 'https://example.com' für absolute URLs)
+// Base path, empty for an installation in the web root (e.g. '/suchly' for a sub folder)
 define('BASE_URL', '');
+
+// Host name shown in addresses, e.g. 'suchly.wi7.net' (empty: the host of the request)
+define('SITE_HOST', '');
+
+// Optional: real AI for the overview above the results (any OpenAI-compatible API).
+// Without these settings Suchly only uses the sentence collector ("Satz-Sammler").
+define('AI_BASE_URL', '');       // e.g. 'https://api.example.com/v1'
+define('AI_API_KEY', '');
+define('AI_MODEL', '');          // e.g. 'mistral-small-latest'
+define('AI_DAILY_LIMIT', 5);     // AI summaries per class and day
