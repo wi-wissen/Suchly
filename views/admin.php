@@ -105,7 +105,7 @@ require VIEWS . '/partials/head.php';
             <h1>Ranking-Regeln</h1>
             <p class="lead"><?= $session['show_scores'] ? 'Die Punkte sind für die Klasse freigegeben.' : 'Die Punkte sind für die Klasse noch nicht freigegeben (siehe „Klasse“). Nur du siehst sie.' ?> Tipp: Schaltet die Regeln Stunde für Stunde dazu. So sieht die Klasse, was jede Regel verändert.</p>
             <div class="admin-cols">
-            <form method="post" action="<?= e(url($sessionId, 'admin/update')) ?>" x-data @change="$el.requestSubmit()">
+            <form method="post" action="<?= e(url($sessionId, 'admin/update')) ?>">
                 <?= csrfField() ?>
                 <input type="hidden" name="tab" value="rules">
 
@@ -137,14 +137,13 @@ require VIEWS . '/partials/head.php';
                 ?>
                 <div class="save-bar">
                     <button class="btn btn-primary" type="submit" <?= $readonly ?>>Speichern</button>
-                    <span class="muted small">Änderungen werden sofort gespeichert.</span>
                 </div>
             </form>
 
             <aside class="preview-box">
                 <div class="panel">
                     <h2 style="font-size:16px;font-weight:bold">So sieht die Rangliste gerade aus</h2>
-                    <p class="muted small" style="margin:4px 0 0">Für „<?= e($query) ?>“. Ändert sich sofort, wenn du eine Regel umschaltest.</p>
+                    <p class="muted small" style="margin:4px 0 0">Für „<?= e($query) ?>“. Ändert sich, sobald du speicherst.</p>
                     <ol class="preview-list">
                         <?php foreach (array_slice($ranked, 0, 10) as $entry): ?>
                             <li><span><b><?= $entry['rank'] ?></b> <?= e(decodeStored($entry['article']['site_name'])) ?></span><span class="<?= $entry['breakdown']['penalty'] < 0 ? 'minus' : '' ?>"><?= formatPoints($entry['score']) ?></span></li>
@@ -224,7 +223,7 @@ require VIEWS . '/partials/head.php';
                         <input type="hidden" name="tab" value="overview">
                         <?php if (aiEnabled($session)): ?>
                             <p><b>Eingeschaltet</b> (Modell: <b><?= e(AI_MODEL) ?></b> über <?= e(aiProviderName()) ?>). Heute noch <b><?= aiRemainingToday($session) ?> von <?= aiDailyLimit() ?></b> KI-Übersichten.</p>
-                            <p>So geht’s: Such mit der Klasse etwas, klick über den Ergebnissen auf „Wie ist das entstanden?“ und dann auf „Sprachmodell“. Dort kannst nur du eine KI-Übersicht erzeugen. Sie wird gespeichert und allen gezeigt.</p>
+                            <p>So geht’s: Wenn du etwas suchst, erzeugt Suchly automatisch eine KI-Übersicht über den Ergebnissen. Sie wird gespeichert. Suchen die Kinder dieselben Wörter, sehen sie diese gespeicherte Antwort, mit dem Hinweis, wann sie entstanden ist. Über den Knopf „Neu erzeugen“ im Kasten machst du eine neue.</p>
                             <p>
                                 <a class="btn" href="<?= e(url($sessionId, 'overview', ['q' => $session['default_query'], 'tab' => 'ai'])) ?>">Für die Standardsuche öffnen</a>
                                 <button class="btn" type="submit" name="ai_enabled" value="0" <?= $readonly ?>>KI ausschalten</button>
